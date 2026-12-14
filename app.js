@@ -79,9 +79,9 @@ function openSheet(id){const p=PL[id];if(!p)return;shId=id;
     ${ds.length?`<div class="links"><span class="meta">Trong lịch:</span>${ds.map(i=>`<a class="dayl" href="#ngay-${i+1}" data-close>${DAYS[i].w} ${DAYS[i].d}</a>`).join('')}</div>`:''}
     <div class="acts">
       <a class="btn pri" href="${mapOf(p)}" target="_blank" rel="noopener">Mở Google Maps</a>
-      <button class="btn" id="shfav" aria-pressed="${!!fav[id]}">${fav[id]?'♥ Đã lưu':'♡ Lưu địa điểm'}</button>
-      <a class="btn" href="${imgOf(p)}" target="_blank" rel="noopener">${a.length?'Thêm ảnh':'Xem ảnh trên Google'}</a>
-      ${p.src?`<a class="btn wide" href="${p.src}" target="_blank" rel="noopener">Bài viết tham khảo</a>`:''}
+      <a class="btn wide" href="${imgOf(p)}" target="_blank" rel="noopener">Xem ảnh trên Google</a>
+      <button class="btn${p.src?'':' wide'}" id="shfav" aria-pressed="${!!fav[id]}">${fav[id]?'♥ Đã lưu':'♡ Lưu địa điểm'}</button>
+      ${p.src?`<a class="btn" href="${p.src}" target="_blank" rel="noopener">Bài viết tham khảo</a>`:''}
     </div>
   </div>`;
   if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
@@ -114,7 +114,7 @@ function card(id){const p=PL[id];const a=imgs(id).map(i=>({f:i.f,alt:p.n,cap:i.c
     <h3><button data-p="${id}">${p.n}</button></h3>
     <div class="zh" lang="zh-Hant">${p.zh}</div>
     ${p.d?`<p>${p.d}</p>`:''}<div class="meta">${extra}</div>
-    <div class="act"><a class="btn" href="${mapOf(p)}" target="_blank" rel="noopener">Bản đồ</a><button class="btn save" data-id="${id}" aria-pressed="${!!fav[id]}">${fav[id]?'♥ Đã lưu':'♡ Lưu'}</button></div>
+    <div class="act"><a class="btn" href="${mapOf(p)}" target="_blank" rel="noopener">Bản đồ</a><a class="btn" href="${imgOf(p)}" target="_blank" rel="noopener">Ảnh Google</a><button class="btn save" data-id="${id}" aria-pressed="${!!fav[id]}">${fav[id]?'♥ Đã lưu':'♡ Lưu'}</button></div>
   </div></article>`}
 function renderPlaces(){
   const nf=ids.filter(i=>fav[i]).length;
