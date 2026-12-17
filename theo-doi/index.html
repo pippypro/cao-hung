@@ -48,7 +48,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 a{color:var(--link);text-decoration:none}
 img{display:block;max-width:100%}
 a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--harbor);outline-offset:3px}
-.app{max-width:480px;margin:0 auto;min-height:100dvh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;padding-bottom:calc(70px + env(safe-area-inset-bottom) * .45)}
 
 /* thanh đầu */
 .top{--shr:.24s cubic-bezier(.3,0,.1,1);position:sticky;top:0;z-index:10;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair);padding-top:env(safe-area-inset-top)}
@@ -195,9 +195,9 @@ textarea::placeholder{color:var(--muted)}
 .row > svg:first-child{color:var(--link)}
 
 /* thanh dưới */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--hair);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--hair);padding-bottom:calc(env(safe-area-inset-bottom) * .45)}
 .tabs div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-.tabs button{border:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:400;color:var(--muted)}
+.tabs button{border:0;background:none;min-height:54px;padding:6px 0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:400;color:var(--muted)}
 .tabs svg{width:22px;height:22px}
 .tabs button[aria-current="page"]{color:var(--link);font-weight:500}
 .tabs button[aria-current="page"] svg{stroke-width:2.25}
