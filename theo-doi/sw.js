@@ -1,9 +1,9 @@
 /* Giữ trang chạy được khi mất mạng: vỏ trang lấy từ bộ nhớ đệm rồi cập nhật ngầm, ảnh và phông lưu lại sau lần xem đầu. */
-var SHELL = 'theo-doi-shell-v21', IMG = 'theo-doi-img-v1', FONT = 'theo-doi-font-v1';
+var SHELL = 'theo-doi-shell-v22', IMG = 'theo-doi-img-v1', FONT = 'theo-doi-font-v1';
 var FILES = ['./', 'data.js', 'media.js', 'info.js', 'manifest.webmanifest', 'icon-192.png'];
 var BASE = new URL('./', location.href).pathname;
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); /* bỏ qua bộ nhớ đệm HTTP 10 phút của GitHub Pages */ }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
@@ -21,7 +21,7 @@ function staleWhileRevalidate(req) {
   var key = req.url.split('?')[0].split('#')[0].replace(/index\.html$/, '');
   return caches.open(SHELL).then(function (c) {
     return c.match(key).then(function (hit) {
-      var net = fetch(req).then(function (res) { if (res.ok) c.put(key, res.clone()); return res; });
+      var net = fetch(req.url, { cache: 'no-cache' }).then(function (res) { if (res.ok) c.put(key, res.clone()); return res; });
       if (hit) { net.catch(function () {}); return hit; }
       return net;
     });

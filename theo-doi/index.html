@@ -1139,7 +1139,18 @@ function tickClock() {
 }
 setInterval(tickClock, 20000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) tickClock(); });
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  /* có bản mới thì tự tải lại một lần, trừ khi đang gõ dở ghi chú hoặc đang mở popup */
+  var hadSW = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadSW || reloaded) return;
+    if ($('note').value || photo || $('sheet').open || $('zoom').open) return;
+    reloaded = true; location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) r.update().catch(function () {}); });
+  }).catch(function () {});
+}
 </script>
 </body>
 </html>
