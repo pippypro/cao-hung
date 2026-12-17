@@ -283,6 +283,12 @@ html:has(dialog[open]){overflow:hidden}
 .sheet-body dt{font-size:14px;font-weight:400;color:var(--muted)}
 .sheet-body dd{margin:2px 0 0;font-size:17px}
 .sheet-body .acts{grid-template-columns:1fr}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.row3 .btn{min-height:36px;padding:0 6px;font-size:13px;gap:5px;white-space:nowrap;position:relative}
+.row3 .btn::after{content:"";position:absolute;inset:-4px 0}
+.row3 .btn svg{width:16px;height:16px}
+.row3 .btn.fav[aria-pressed="true"],.row3 .btn.seen[aria-pressed="true"]{background:var(--harbor-soft);border-color:transparent;color:var(--ink)}
+.reflink{display:inline-block;margin-top:10px;font-size:14px;min-height:32px}
 .sheet-body .acts.two{grid-template-columns:1fr 1fr}
 .inday{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .inday button{min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:var(--pill);padding:0 14px;font-size:14px;font-weight:400}
@@ -714,10 +720,10 @@ function openPlace(id, idx) {
     '<dl><div><dt>Cách đi, giờ mở</dt><dd>' + p.m + '</dd></div><div><dt>Có gì</dt><dd>' + p.d + '</dd></div>' +
     (HANG[id] ? '<div><dt>Lịch chị Hằng</dt><dd>' + HANG[id] + '</dd></div>' : '') + (p.trip ? '<div><dt>Thuộc chuyến</dt><dd>Chuyến ' + p.trip + '</dd></div>' : '') +
     (inDays.length ? '<div><dt>Có trong lịch</dt><dd class="inday">' + inDays.map(function (i) { return '<button type="button" data-goto="' + i + '">' + DAYS[i].w + ' ' + DAYS[i].d + '</button>'; }).join('') + '</dd></div>' : '') + '</dl>' +
-    '<div class="acts' + (p.src ? ' two' : '') + '"><a class="btn primary" href="' + p.map + '" target="_blank" rel="noopener">' + PIN + 'Chỉ đường</a>' +
-    (p.src ? '<a class="btn" href="' + p.src + '" target="_blank" rel="noopener">Bài tham khảo</a>' : '') + '</div>' +
-    '<button class="btn fav" type="button" data-fav="' + id + '" aria-pressed="' + !!S.fav[id] + '" style="width:100%;margin-top:8px">' + HEART + (S.fav[id] ? 'Đã yêu thích' : 'Thêm vào yêu thích') + '</button>' +
-    '<button class="btn seen" type="button" data-seen="' + id + '" aria-pressed="' + seen(id) + '" style="width:100%;margin-top:8px">' + (seen(id) ? 'Đã đi rồi' : 'Đánh dấu đã đi') + '</button></div>';
+    '<div class="row3"><a class="btn primary" href="' + p.map + '" target="_blank" rel="noopener">' + PIN + 'Chỉ đường</a>' +
+    '<button class="btn fav" type="button" data-fav="' + id + '" aria-pressed="' + !!S.fav[id] + '">' + HEART + 'Yêu thích</button>' +
+    '<button class="btn seen" type="button" data-seen="' + id + '" aria-pressed="' + seen(id) + '">' + CHECK + 'Đã đi</button></div>' +
+    (p.src ? '<a class="reflink" href="' + p.src + '" target="_blank" rel="noopener">Bài tham khảo</a>' : '') + '</div>';
   $('sheet').showModal(); $('sheet').scrollTop = 0;
   var fg = idx && $('sheet').querySelectorAll('.gal figure')[idx]; if (fg) $('sheet').querySelector('.gal').scrollLeft = fg.offsetLeft;
 }
@@ -807,14 +813,14 @@ document.addEventListener('click', function (e) {
   if (sn) {
     var sid = sn.dataset.seen; S.seen[sid] = !seen(sid); save();
     var sy = window.scrollY; renderPlaces(); window.scrollTo(0, sy);
-    sn.setAttribute('aria-pressed', seen(sid)); sn.textContent = seen(sid) ? 'Đã đi rồi' : 'Đánh dấu đã đi';
+    sn.setAttribute('aria-pressed', seen(sid));
     return;
   }
   var f = e.target.closest('[data-fav]');
   if (f) {
     var id = f.dataset.fav; if (S.fav[id]) delete S.fav[id]; else S.fav[id] = 1; save();
     var y = window.scrollY; renderPlaces(); window.scrollTo(0, y);
-    if (f.classList.contains('fav')) { f.setAttribute('aria-pressed', !!S.fav[id]); f.lastChild.textContent = S.fav[id] ? 'Đã yêu thích' : 'Thêm vào yêu thích'; }
+    if (f.classList.contains('fav')) f.setAttribute('aria-pressed', !!S.fav[id]);
     return;
   }
   var a = e.target.closest('[data-p]');
