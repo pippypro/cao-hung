@@ -1,6 +1,6 @@
 /* Giữ trang chạy được khi mất mạng: vỏ trang lấy từ bộ nhớ đệm rồi cập nhật ngầm, ảnh và phông lưu lại sau lần xem đầu. */
-var SHELL = 'theo-doi-shell-v22', IMG = 'theo-doi-img-v1', FONT = 'theo-doi-font-v1';
-var FILES = ['./', 'data.js', 'media.js', 'info.js', 'manifest.webmanifest', 'icon-192.png'];
+var SHELL = 'theo-doi-shell-v23', IMG = 'theo-doi-img-v1', FONT = 'theo-doi-font-v1';
+var FILES = ['./', 'data.js', 'lich.js', 'media.js', 'info.js', 'manifest.webmanifest', 'icon-192.png'];
 var BASE = new URL('./', location.href).pathname;
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); /* bỏ qua bộ nhớ đệm HTTP 10 phút của GitHub Pages */ }).then(function () { return self.skipWaiting(); }));

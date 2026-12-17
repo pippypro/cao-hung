@@ -566,6 +566,7 @@ label.btn{cursor:pointer}
 </div></nav>
 
 <script src="data.js"></script>
+<script src="lich.js"></script>
 <script src="media.js"></script>
 <script src="info.js"></script>
 <script>
@@ -590,19 +591,21 @@ var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.
 var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 var MOON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
-var HANG = { cijin: 'đã đi rồi, không xếp', lotus: 'đã đi rồi, không xếp', pier2: '28/12, 1/1', hamasen: '23/12 hoặc sáng 31/12', loveriver: '21/12', weiwuying: '29/12', kmfa: '22/12', dadong: '29/12', dome: '21/12', library: '30/12', tower85: 'chưa xếp, cần kiểm tra', dreammall: '24/12', arena: '22/12, 29/12', rizz: '21/12', mitsukoshi: 'phương án mưa 22/12', fe21: 'phương án mưa 21/12' };
+var HANG = { cijin: 'đã đi rồi, không xếp', lotus: 'đã đi rồi, không xếp', hamasen: '21/12', fe21: '21/12', kec: '21/12', kmfa: '22/12', rizz: '22/12', kakoko: '22/12', consulate: '23/12', kw2: '24/12', harborbagel: '24/12', dreammall: '24/12', skm: '24/12', todaycoffee: '28/12', weiwuvillage: '29/12', dadong: '29/12', teahz: '29/12', ruifeng: '29/12', kmc: '30/12 (tuỳ chọn)', pier2: '30/12 (tuỳ chọn)', dome: '30/12 (tuỳ chọn)', loveriver: '30/12 (tuỳ chọn)', familypark: '31/12', duck: '31/12', tower85: 'chưa xếp, cần kiểm tra' };
 var CLOSED = [['Sở thú Thọ Sơn', 'Nghỉ T2', '9:00–17:00', 'zoo', ['Thứ Hai']], ['Khu vui chơi gia đình', 'Ngày nghỉ chưa chắc', '9:00–19:00, miễn phí; các nguồn ghi khác nhau, xem thông báo trước khi đi', 'familypark', []], ['Bảo tàng đường sắt Hamasen', 'Nghỉ T3', '10:00–18:00', 'hamasen', ['Thứ Ba']], ['Triển lãm Pixar', 'Nghỉ T3', 'T6–CN giá cao hơn', 'kec', ['Thứ Ba']], ['Chợ đêm Thuỵ Phong', 'Nghỉ T2, T4', '17:00–24:00', 'ruifeng', ['Thứ Hai', 'Thứ Tư']], ['Chợ đêm Diêm Trình Phố', 'Chỉ mở T7', '17:00–23:00', 'yanchengpu', ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu']], ['Bảo tàng Mỹ thuật', 'Nghỉ T2', 'theo blog, cần xem lại', 'kmfa', ['Thứ Hai']], ['Bảo tàng Khoa học tự nhiên (Đài Trung)', 'Nghỉ T2', '9:00–17:00', 'nmns', ['Thứ Hai']], ['Lãnh sự quán Anh cũ', 'Nghỉ T4', '10:00–19:00, cuối tuần từ 9:00', 'consulate', ['Thứ Tư']], ['Võ Đức Điện', 'Nghỉ T2', '10:00–18:00, miễn phí', 'wude', ['Thứ Hai']], ['Yes!En', 'Nghỉ T3, T4', '10:00–17:00, chỉ nhận đặt trước', 'yesen', ['Thứ Ba', 'Thứ Tư']]];
 /* Lưu ý hiện ngay trong lịch từng ngày. Chép tay từ phần Lưu ý, sửa ở đó thì sửa cả ở đây. */
 var DAYNOTE = {
-  0: ['QR trúng thưởng ở sân bay: phải đăng ký online trước khi bay.', 'Sân bay về nhà: MRT đỏ từ 高雄國際機場, đổi tuyến cam ở 美麗島 đến 鹽埕埔, khoảng 35 phút.'],
+  0: ['QR trúng thưởng: upload vé khứ hồi lên link trong email sau khi chuyển vùng eSIM, nhận được QR code là xong.'],
+  1: ['Mua vé Mundo Pixar trên Klook cho ngày 21/12.'],
   2: ['!Cắt nước từ 8:00 hôm nay đến 16:00 ngày 22/12: tắm và lấy nước trước 8:00 sáng.', 'Trung tâm thương mại và ga MRT có nhà vệ sinh, phòng thay tã.'],
   3: ['!Vẫn cắt nước đến 16:00 hôm nay.', 'Trung tâm thương mại và ga MRT có nhà vệ sinh, phòng thay tã.'],
-  5: ['!Kura Sushi ở SKM tối nay: lấy số qua app hoặc đặt trước.', 'Giờ phun tuyết ở SKM chưa xác nhận, hỏi quầy thông tin khi tới.'],
+  5: ['!Kho KW2 mở 10:00, Harbor Line Bagel Club mở 11:00: giờ trong lịch sớm hơn giờ mở cửa.', '!Kura Sushi ở SKM tối nay: lấy số qua app hoặc đặt trước.', 'Giờ phun tuyết ở SKM chưa xác nhận, hỏi quầy thông tin khi tới.'],
   6: ['!Hôm nay là ngày lễ, bắt đầu kỳ nghỉ 3 ngày: đường lên Nhật Nguyệt Đàm và chợ đêm Phùng Giáp đều đông.'],
   7: ['Đang trong kỳ nghỉ 3 ngày: Miyahara đông, xếp hàng lâu.'],
   8: ['!Quán súp bò Đài Nam thường hết hàng trước trưa, xem giờ mở cửa trước khi đi.'],
-  12: ['Giờ cầu Đại Cảng xoay và giờ chạy tàu đêm giao thừa chưa xác nhận.'],
-  13: ['Ra sân bay: MRT cam 鹽埕埔 đến 美麗島, đổi tuyến đỏ đến 高雄國際機場, khoảng 35 phút.']
+  10: ['Giờ mở của TeaHz chưa xác minh được.'],
+  12: ['!鴨肉珍 có thông báo tạm đóng cửa giữa tháng 12, kiểm tra trước khi đi.', 'Giờ cầu Đại Cảng xoay và giờ chạy tàu đêm giao thừa chưa xác nhận.'],
+  13: ['Xe chị Hằng đưa ra sân bay lúc 14:30. Phương án dự phòng: MRT cam 鹽埕埔 đến 美麗島, đổi tuyến đỏ đến 高雄國際機場, khoảng 35 phút.']
 };
 var PLNOTE = {
   nstm: '!Khu khoa học thiếu nhi (B1) phải đặt chỗ trước.',
@@ -789,7 +792,7 @@ function openPlace(id, idx) {
     '<div><dt>Clip tham khảo</dt><dd>' + (nf.yt && nf.yt.length ? '<div class="clips">' + nf.yt.map(function (v) {
       return '<button class="clip' + (v.s ? ' short' : '') + '" type="button" data-yt="' + v.id + '" aria-label="Phát clip về ' + esc(p.n) + '"><img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy"></button>';
     }).join('') + '</div>' : '') + '<a class="morelink" href="https://www.youtube.com/results?search_query=' + encodeURIComponent((p.zh || p.n) + (p.far ? '' : ' 高雄')) + '" target="_blank" rel="noopener">Tìm ' + (nf.yt && nf.yt.length ? 'thêm ' : '') + 'clip trên YouTube</a></dd></div>' +
-    (HANG[id] ? '<div><dt>Lịch chị Hằng</dt><dd>' + HANG[id] + '</dd></div>' : '') + (p.trip ? '<div><dt>Thuộc chuyến</dt><dd>Chuyến ' + p.trip + '</dd></div>' : '') +
+    (HANG[id] ? '<div><dt>Xếp lịch</dt><dd>' + HANG[id] + '</dd></div>' : '') + (p.trip ? '<div><dt>Thuộc chuyến</dt><dd>Chuyến ' + p.trip + '</dd></div>' : '') +
     (inDays.length ? '<div><dt>Có trong lịch</dt><dd class="inday">' + inDays.map(function (i) { return '<button type="button" data-goto="' + i + '">' + DAYS[i].w + ' ' + DAYS[i].d + '</button>'; }).join('') + '</dd></div>' : '') + '</dl>' +
     '<div class="row3"><a class="btn primary" href="' + p.map + '" target="_blank" rel="noopener">' + PIN + 'Chỉ đường</a>' +
     '<button class="btn fav" type="button" data-fav="' + id + '" aria-pressed="' + !!S.fav[id] + '">' + HEART + 'Yêu thích</button>' +
