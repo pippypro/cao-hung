@@ -218,6 +218,7 @@ html:has(dialog[open]){overflow:hidden}
 .gal img{width:100%;height:230px;object-fit:cover;background:var(--harbor-soft)}
 .gal figcaption{position:absolute;right:6px;bottom:6px;font-size:11px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:2px 6px}
 .gal figcaption a{color:#fff}
+.gal figcaption.cap{left:6px;right:6px;bottom:6px;font-size:12.5px;line-height:1.35;padding:5px 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sheet-body{padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 .sheet-body h2{font-size:22px}
 .sheet-body .zh{color:var(--muted);font-size:14px;margin-top:2px}
@@ -339,7 +340,7 @@ label.btn{cursor:pointer}
       <div id="offline">
         <h3 class="grp">Khi mất mạng</h3>
         <p class="hint" id="dl-msg" style="margin:0 0 10px" role="status"></p>
-        <button class="btn" type="button" id="dl" style="width:100%">Tải toàn bộ ảnh về máy (khoảng 40 MB)</button>
+        <button class="btn" type="button" id="dl" style="width:100%">Tải toàn bộ ảnh về máy (khoảng 60 MB)</button>
       </div>
     </section>
   </main>
@@ -356,6 +357,7 @@ label.btn{cursor:pointer}
 </div></nav>
 
 <script src="data.js"></script>
+<script src="media.js"></script>
 <script>
 /* Dữ liệu (địa điểm, ảnh, lịch từng ngày, gợi ý gần đó) nằm trong data.js, sinh từ trang lịch trình Cao Hùng.
    Ghi chú, dấu tích và liên kết riêng chỉ lưu trong trình duyệt của máy này (localStorage). */
@@ -491,7 +493,7 @@ function openPlace(id) {
   DAYS.forEach(function (d, i) { if (d.g.indexOf(id) > -1) inDays.push(i); });
   $('sheet').innerHTML = '<div class="sheet-top"><button class="close" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     (ims.length ? '<div class="gal">' + ims.map(function (x) {
-      return '<figure><img src="../img/' + x.f + '" alt="' + esc(p.n) + '" width="800" height="460" loading="lazy"><figcaption>Ảnh: <a href="' + x.page + '" target="_blank" rel="noopener">' + esc(x.lic) + '</a></figcaption></figure>';
+      return '<figure><img src="../img/' + x.f + '" alt="' + esc(p.n) + '" width="800" height="460" loading="lazy">' + (x.page ? '<figcaption>Ảnh: <a href="' + x.page + '" target="_blank" rel="noopener">' + esc(x.lic) + '</a></figcaption>' : x.cap ? '<figcaption class="cap">' + esc(x.cap) + '</figcaption>' : '') + '</figure>';
     }).join('') + '</div>' : '') +
     '<div class="sheet-body"><h2 id="sheet-name">' + p.n + '</h2><div class="zh" lang="zh-Hant" translate="no">' + p.zh + '</div>' +
     '<div class="tags">' + (p.k ? '<span class="tag kid">Cho bé</span>' : '') + '<span class="tag">' + catOf(p) + '</span>' + (p.far ? '<span class="tag far">Ngoài Cao Hùng</span>' : '') + (p.car ? '<span class="tag">Nên có xe</span>' : '') + '</div>' +
