@@ -21,7 +21,7 @@
   /* Token lấy từ design-systems/apple/export/tokens.css */
   --bg:#F5F5F7; --surface:#FFFFFF; --ink:#1D1D1F; --muted:#6E6E73; --line:#D2D2D7; --hair:rgba(0,0,0,.1);
   --harbor:#0071E3; --on-harbor:#FFFFFF; --link:#0066CC; --harbor-soft:#E8E8ED;
-  --crane:#0066CC; --crane-soft:rgba(0,113,227,.1); --warn:#B64400; --hot:#B64400;
+  --crane:#0066CC; --crane-soft:rgba(0,113,227,.1); --warn:#B64400; --hot:#B64400; --mine:#0071E3; --hang:#8944AB;
   --night:#6E6E73; --night-soft:#F5F5F7; --sel:#1D1D1F; --on-sel:#FFFFFF;
   --glass:rgba(255,255,255,.8);
   --display:Inter,"Be Vietnam Pro",system-ui,sans-serif;
@@ -32,7 +32,7 @@
   :root{
     --bg:#000000; --surface:#1D1D1F; --ink:#F5F5F7; --muted:#86868B; --line:#424245; --hair:rgba(255,255,255,.14);
     --harbor:#0071E3; --on-harbor:#FFFFFF; --link:#2997FF; --harbor-soft:rgba(255,255,255,.1);
-    --crane:#2997FF; --crane-soft:rgba(41,151,255,.16); --warn:#F5F5F7; --hot:#FF9F0A;
+    --crane:#2997FF; --crane-soft:rgba(41,151,255,.16); --warn:#F5F5F7; --hot:#FF9F0A; --mine:#2997FF; --hang:#BF5AF2;
     --night:#86868B; --night-soft:rgba(255,255,255,.06); --sel:#F5F5F7; --on-sel:#1D1D1F;
     --glass:rgba(29,29,31,.8); color-scheme:dark;
   }
@@ -62,13 +62,20 @@ a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{
 .day{flex:none;width:48px;min-height:56px;border:0;background:none;border-radius:12px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:1px;transition:background-color .18s,border-color .18s}
 .day small{font-size:12px;font-weight:400;color:var(--muted)}
 .day b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
-.day i{width:5px;height:5px;border-radius:50%;background:var(--muted);margin-top:2px}
-.day.free i{background:transparent}
+.who{display:inline-flex;gap:3px;align-items:center}
+.who i{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.who i.m{background:var(--mine)}
+.who i.h{background:var(--hang)}
+.day .who{margin-top:2px;height:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px;padding:0 2px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.tl li.m{box-shadow:inset 3px 0 0 var(--mine)}
+.tl li.h{box-shadow:inset 3px 0 0 var(--hang)}
+.tl li.m time{color:var(--mine)}
+.tl li.h time{color:var(--hang)}
 .day.today small{color:var(--crane)}
 .day[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
 .day[aria-pressed="true"] small{color:var(--on-sel)}
-.day[aria-pressed="true"] i{background:var(--on-sel)}
-.day[aria-pressed="true"].free i{background:transparent}
 
 main{padding:12px}
 section.view{display:none}
@@ -683,7 +690,7 @@ function napRow() {
 
 function renderDays() {
   $('days').innerHTML = DAYS.map(function (d, i) {
-    return '<button class="day' + (d.free ? ' free' : '') + (i === NOW.day ? ' today' : '') + '" aria-pressed="' + (i === sel) + '" data-i="' + i + '" aria-label="' + d.w + ' ' + d.d + (d.free ? ', ngày tự do' : '') + (i === NOW.day ? ', hôm nay' : '') + '"><small>' + SHORT[d.w] + '</small><b>' + d.d.slice(0, 2) + '</b><i></i></button>';
+    return '<button class="day' + (d.free ? ' free' : '') + (i === NOW.day ? ' today' : '') + '" aria-pressed="' + (i === sel) + '" data-i="' + i + '" aria-label="' + d.w + ' ' + d.d + (d.free ? ', ngày tự do' : '') + (i === NOW.day ? ', hôm nay' : '') + '"><small>' + SHORT[d.w] + '</small><b>' + d.d.slice(0, 2) + '</b>' + dots(d) + '</button>';
   }).join('');
   var on = $('days').querySelector('[aria-pressed="true"]');
   if (on) $('days').scrollLeft = on.offsetLeft - 8 - 50;
@@ -696,7 +703,7 @@ function head(v) {
 }
 function renderToday() {
   var d = DAYS[sel], ni = nextIndex(sel), na = napAt(d.s), h = '';
-  h += '<h2>' + d.t + '</h2><div class="badges">' + (NOW.day < 0 ? '<span class="badge">Còn ' + (-NOW.day) + ' ngày nữa là đi</span>' : '') + (d.free ? '<span class="badge free">Ngày tự do · lịch gợi ý</span>' : d.own ? '<span class="badge">Lịch chị Hằng</span>' : '') + (d.car ? '<span class="badge">Nên có xe</span>' : '') +
+  h += '<h2>' + d.t + '</h2><div class="badges">' + (NOW.day < 0 ? '<span class="badge">Còn ' + (-NOW.day) + ' ngày nữa là đi</span>' : '') + (d.free ? '<span class="badge free">Tuỳ thực tế</span>' : '') + (d.car ? '<span class="badge">Nên có xe</span>' : '') +
     (d.ev || []).map(function (e) { return '<span class="badge ev">' + e + '</span>'; }).join('') + '</div>';
   if (ni > -1) {
     var n = d.s[ni], link = href(n[1]);
@@ -710,9 +717,10 @@ function renderToday() {
     return '<button type="button" data-p="' + id + '">' + (img(id) ? '<img src="' + img(id) + '" alt="" width="132" height="88" loading="lazy">' : '') + '<span>' + PL[id].n + '</span></button>';
   }).join('') + '</div>';
   h += dayMemo(sel);
-  h += '<h3 class="grp">Lịch trong ngày</h3><ol class="tl">' + d.s.map(function (it, i) {
+  var kd = kinds(d);
+  h += '<h3 class="grp">Lịch trong ngày</h3><p class="legend">' + (kd.m ? '<span><span class="who"><i class="m"></i></span>Lịch riêng</span>' : '') + (kd.h ? '<span><span class="who"><i class="h"></i></span>Lịch chị Hằng</span>' : '') + '</p><ol class="tl">' + d.s.map(function (it, i) {
     var done = isDone(sel, i);
-    return (i === na ? napRow() : '') + '<li class="' + (done ? 'done' : '') + (i === ni ? ' cur' : '') + (it[2] ? ' napped' : '') + '"><time>' + it[0] + (it[2] ? MOON : '') + '</time><div class="what"><span>' + it[1].replace(/\.\s*$/, '') + '</span></div>' +
+    return (i === na ? napRow() : '') + '<li class="' + (it[3] || 'm') + (done ? ' done' : '') + (i === ni ? ' cur' : '') + (it[2] ? ' napped' : '') + '"><time>' + it[0] + (it[2] ? MOON : '') + '</time><div class="what"><span>' + it[1].replace(/\.\s*$/, '') + '</span></div>' +
       '<button class="tick" type="button" data-tick="' + i + '" aria-pressed="' + done + '" aria-label="' + (done ? 'Bỏ đánh dấu: ' : 'Đánh dấu đã xong: ') + esc(text(it[1])) + '"><span>' + CHECK + '</span></button></li>';
   }).join('') + (na === d.s.length ? napRow() : '') + '</ol>';
   if (d.near && d.near.length) h += '<h3 class="grp">Tiện đường ghé thêm</h3><p class="hint">Không bắt buộc. Còn sức, còn giờ thì ghé.</p><ul class="near">' + d.near.map(function (x) {
@@ -725,12 +733,15 @@ function renderToday() {
   if (sel !== NOW.day && NOW.day >= 0 && NOW.day < DAYS.length) h += '<button class="btn back" type="button" id="back">Về hôm nay</button>';
   $('today').innerHTML = h;
 }
+/* ngày có lịch riêng (m), lịch chị Hằng (h) hay cả hai */
+function kinds(d) { var k = {}; d.s.forEach(function (it) { k[it[3] || 'm'] = 1; }); return k; }
+function dots(d) { var k = kinds(d); return '<span class="who" aria-label="' + (k.m && k.h ? 'Lịch riêng và lịch chị Hằng' : k.h ? 'Lịch chị Hằng' : 'Lịch riêng') + '" role="img">' + (k.m ? '<i class="m"></i>' : '') + (k.h ? '<i class="h"></i>' : '') + '</span>'; }
 function renderPlan() {
   $('plan').innerHTML = DAYS.map(function (d, i) {
     var im = ''; d.g.some(function (id) { im = img(id); return im; });
     return '<li><button type="button" data-i="' + i + '" class="' + (i === NOW.day ? 'is-today ' : '') + (im ? '' : 'no-img') + '">' +
       (im ? '<img src="' + im + '" alt="" width="56" height="56" loading="lazy">' : '') +
-      '<span><span class="d">' + d.w + ' ' + d.d + (i === NOW.day ? ' · Hôm nay' : i === sel ? ' · Đang xem' : d.free ? ' · Tự do' : '') + '</span><span class="t">' + d.t + '</span></span></button></li>';
+      '<span><span class="d">' + dots(d) + d.w + ' ' + d.d + (i === NOW.day ? ' · Hôm nay' : i === sel ? ' · Đang xem' : d.free ? ' · Tự do' : '') + '</span><span class="t">' + d.t + '</span></span></button></li>';
   }).join('');
 }
 

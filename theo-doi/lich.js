@@ -187,4 +187,11 @@
       ['21:15', 'Xe 7 chỗ từ Nội Bài về nhà.']
     ]
   });
+
+  /* Mục nào thuộc lịch chị Hằng (phần còn lại là lịch riêng). Số là thứ tự mục trong ngày, tính từ 0. */
+  var HANG = { 0: [4], 1: [0, 1, 2, 3, 4, 5], 3: [6], 4: [2, 3, 4, 5, 6], 5: [5], 6: 'all', 7: 'all', 8: 'all', 9: [1, 5], 10: [5], 11: [3], 12: [2, 3, 4] };
+  D.forEach(function (d, i) {
+    var h = HANG[i];
+    d.s.forEach(function (it, k) { it[3] = h === 'all' || (h && h.indexOf(k) > -1) ? 'h' : 'm'; });
+  });
 })();
