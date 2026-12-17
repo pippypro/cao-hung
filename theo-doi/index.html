@@ -250,6 +250,7 @@ textarea::placeholder{color:var(--muted)}
 .places .zh{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .places .meta{font-size:12px;font-weight:400;color:var(--muted);display:block;margin-top:2px}
 .places .meta .kid,.places .meta .far{font-weight:400}
+.places .meta .shut{color:var(--hot)}
 .places li.seen .card{opacity:.45}
 .places li.seen .heart{opacity:.6}
 .btn.seen[aria-pressed="true"]{background:var(--harbor-soft);border-color:transparent;color:var(--ink)}
@@ -592,7 +593,7 @@ var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-1
 var MOON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 var HANG = { cijin: 'đã đi rồi, không xếp', lotus: 'đã đi rồi, không xếp', pier2: '28/12, 1/1', hamasen: '23/12 hoặc sáng 31/12', loveriver: '21/12', weiwuying: '29/12', kmfa: '22/12', dadong: '29/12', dome: '21/12', library: '30/12', tower85: 'chưa xếp, cần kiểm tra', dreammall: '24/12', arena: '22/12, 29/12', rizz: '21/12', mitsukoshi: 'phương án mưa 22/12', fe21: 'phương án mưa 21/12' };
-var CLOSED = [['Sở thú Thọ Sơn', 'Nghỉ T2', '9:00–17:00', 'zoo', ['Thứ Hai']], ['Khu vui chơi gia đình', 'Nghỉ T3, T4', '9:00–19:00, miễn phí', 'familypark', ['Thứ Ba', 'Thứ Tư']], ['Bảo tàng đường sắt Hamasen', 'Nghỉ T3', '10:00–18:00', 'hamasen', ['Thứ Ba']], ['Triển lãm Pixar', 'Nghỉ T3', 'T6–CN giá cao hơn', 'kec', ['Thứ Ba']], ['Chợ đêm Thuỵ Phong', 'Nghỉ T2, T4', '17:00–24:00', 'ruifeng', ['Thứ Hai', 'Thứ Tư']], ['Chợ đêm Diêm Trình Phố', 'Chỉ mở T7', '17:30–22:30', 'yanchengpu', ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu']], ['Bảo tàng Mỹ thuật', 'Nghỉ T2', 'theo blog, cần xem lại', 'kmfa', ['Thứ Hai']], ['Bảo tàng Khoa học tự nhiên (Đài Trung)', 'Nghỉ T2', '9:00–17:00', 'nmns', ['Thứ Hai']]];
+var CLOSED = [['Sở thú Thọ Sơn', 'Nghỉ T2', '9:00–17:00', 'zoo', ['Thứ Hai']], ['Khu vui chơi gia đình', 'Ngày nghỉ chưa chắc', '9:00–19:00, miễn phí; các nguồn ghi khác nhau, xem thông báo trước khi đi', 'familypark', []], ['Bảo tàng đường sắt Hamasen', 'Nghỉ T3', '10:00–18:00', 'hamasen', ['Thứ Ba']], ['Triển lãm Pixar', 'Nghỉ T3', 'T6–CN giá cao hơn', 'kec', ['Thứ Ba']], ['Chợ đêm Thuỵ Phong', 'Nghỉ T2, T4', '17:00–24:00', 'ruifeng', ['Thứ Hai', 'Thứ Tư']], ['Chợ đêm Diêm Trình Phố', 'Chỉ mở T7', '17:00–23:00', 'yanchengpu', ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu']], ['Bảo tàng Mỹ thuật', 'Nghỉ T2', 'theo blog, cần xem lại', 'kmfa', ['Thứ Hai']], ['Bảo tàng Khoa học tự nhiên (Đài Trung)', 'Nghỉ T2', '9:00–17:00', 'nmns', ['Thứ Hai']], ['Lãnh sự quán Anh cũ', 'Nghỉ T4', '10:00–19:00, cuối tuần từ 9:00', 'consulate', ['Thứ Tư']], ['Võ Đức Điện', 'Nghỉ T2', '10:00–18:00, miễn phí', 'wude', ['Thứ Hai']], ['Yes!En', 'Nghỉ T3, T4', '10:00–17:00, chỉ nhận đặt trước', 'yesen', ['Thứ Ba', 'Thứ Tư']]];
 /* Lưu ý hiện ngay trong lịch từng ngày. Chép tay từ phần Lưu ý, sửa ở đó thì sửa cả ở đây. */
 var DAYNOTE = {
   0: ['QR trúng thưởng ở sân bay: phải đăng ký online trước khi bay.', 'Sân bay về nhà: MRT đỏ từ 高雄國際機場, đổi tuyến cam ở 美麗島 đến 鹽埕埔, khoảng 35 phút.'],
@@ -624,6 +625,8 @@ function placeNotes(id, di) {
     var shut = c[4].indexOf(w) > -1;
     out.push([shut ? 'Hôm nay (' + w + ') không mở cửa. ' + c[1] + '.' : c[1] + ' · ' + c[2], shut]);
   });
+  var nf = (window.TRIP_INFO || {})[id];
+  if (nf && nf.hot) out.push([nf.st === 'closed' ? 'Có thể đã đóng cửa, kiểm tra trước khi đi.' : nf.st === 'notfound' ? 'Chưa tìm thấy thông tin xác nhận quán còn mở.' : nf.note.split(/(?<=[.!?])\s/)[0], true]);
   if (PLNOTE[id]) out.push([PLNOTE[id].replace(/^!/, ''), PLNOTE[id].charAt(0) === '!']);
   return out;
 }
@@ -763,7 +766,7 @@ function renderPlaces() {
         return '<span data-idx="' + i + '"><img src="../img/' + x.f + '" alt="" width="' + (i ? 110 : 330) + '" height="' + (i ? 110 : 200) + '" loading="lazy">' + (i === 3 && ims.length > 4 ? '<span class="more">+' + (ims.length - 4) + '</span>' : '') + '</span>';
       }).join('') + '</span>' : '<span class="mosaic n0" lang="zh-Hant" translate="no">' + (p.zh || p.n) + '</span>') +
       '<b>' + p.n + '</b><span class="zh" lang="zh-Hant" translate="no">' + p.zh + '</span>' +
-      '<span class="meta">' + (seen(id) ? 'Đã đi · ' : '') + (p.k ? '<span class="kid">Cho bé</span> · ' : '') + catOf(p) + (p.far ? ' · <span class="far">Ngoài Cao Hùng</span>' : '') + '</span></button>' +
+      '<span class="meta">' + (INFO[id] && (INFO[id].st === 'closed' || INFO[id].st === 'notfound') ? '<span class="shut">Có thể đã đóng</span> · ' : '') + (seen(id) ? 'Đã đi · ' : '') + (p.k ? '<span class="kid">Cho bé</span> · ' : '') + catOf(p) + (p.far ? ' · <span class="far">Ngoài Cao Hùng</span>' : '') + '</span></button>' +
       '<button class="heart" type="button" data-fav="' + id + '" aria-pressed="' + !!S.fav[id] + '" aria-label="' + (S.fav[id] ? 'Bỏ yêu thích ' : 'Thêm vào yêu thích ') + esc(p.n) + '">' + HEART + '</button></li>';
   }).join('');
   $('count').textContent = n ? n + ' địa điểm' : cat === 'Yêu thích' && !q ? 'Chưa có địa điểm yêu thích. Chạm hình trái tim trên ảnh để thêm.' : 'Không có địa điểm nào khớp. Thử từ khác hoặc chọn "Tất cả".';
@@ -781,7 +784,7 @@ function openPlace(id, idx) {
     '<dl><div><dt>Cách đi, giờ mở</dt><dd>' + p.m + '</dd></div>' +
     (nf.addr ? '<div><dt>Địa chỉ</dt><dd class="addr" lang="zh-Hant" translate="no">' + esc(nf.addr) + '</dd></div>' : '') +
     (nf.hours ? '<div><dt>Giờ mở cửa (rà soát 17/12)</dt><dd class="addr">' + esc(nf.hours) + '</dd></div>' : '') +
-    (nf.note ? '<div><dt>Cần lưu ý</dt><dd class="chk">' + esc(nf.note) + '</dd></div>' : '') +
+    (nf.note ? '<div><dt>' + (nf.hot ? 'Cần lưu ý' : 'Ghi chú rà soát') + '</dt><dd class="' + (nf.hot ? 'chk' : 'addr') + '">' + esc(nf.note) + '</dd></div>' : '') +
     '<div><dt>Có gì</dt><dd>' + p.d + '</dd></div>' +
     '<div><dt>Clip tham khảo</dt><dd>' + (nf.yt && nf.yt.length ? '<div class="clips">' + nf.yt.map(function (v) {
       return '<button class="clip' + (v.s ? ' short' : '') + '" type="button" data-yt="' + v.id + '" aria-label="Phát clip về ' + esc(p.n) + '"><img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy"></button>';
