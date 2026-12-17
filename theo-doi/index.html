@@ -251,8 +251,11 @@ textarea::placeholder{color:var(--muted)}
 .places .meta{font-size:12px;font-weight:400;color:var(--muted);display:block;margin-top:2px}
 .places .meta .kid,.places .meta .far{font-weight:400}
 .places .meta .shut{color:var(--hot)}
-.places li.seen .card{opacity:.45}
-.places li.seen .heart{opacity:.6}
+.places li.seen .card,.places li.shut .card{opacity:.4}
+.places li.seen .heart,.places li.shut .heart{opacity:.6}
+.flag{position:absolute;top:8px;left:8px;max-width:calc(100% - 56px);background:rgba(0,0,0,.78);color:#fff;font-size:12px;line-height:1.3;border-radius:6px;padding:3px 8px;pointer-events:none}
+.flag.hot{background:#B64400;color:#fff}
+.places.g3 .flag{top:4px;left:4px;max-width:calc(100% - 8px);font-size:11px;padding:2px 6px}
 .btn.seen[aria-pressed="true"]{background:var(--harbor-soft);border-color:transparent;color:var(--ink)}
 .places.g1{grid-template-columns:1fr;gap:18px}
 .places.g1 .mosaic{aspect-ratio:4/3}
@@ -742,7 +745,8 @@ function renderChips() {
 }
 /* đã đi: tự đánh dấu, hoặc mặc định theo ghi chú "đã đi rồi" của chị Hằng */
 function seen(id) { return id in S.seen ? !!S.seen[id] : /^đã đi rồi/.test(HANG[id] || ''); }
-function rank(id) { return seen(id) ? 2 : S.fav[id] ? 0 : 1; }
+function why(id) { return (INFO[id] && INFO[id].why) || ''; }
+function rank(id) { return why(id) ? 3 : seen(id) ? 2 : S.fav[id] ? 0 : 1; }
 function renderPlaces() {
   var fold = function (t) { return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); };
   var q = fold($('q').value.trim()), n = 0;
@@ -756,12 +760,13 @@ function renderPlaces() {
     if (q && fold(p.n + ' ' + p.zh).indexOf(q) < 0) return '';
     n++;
     var ims = IMGS[id] || [], k = Math.min(ims.length, 4);
-    return '<li' + (seen(id) ? ' class="seen"' : '') + '><button class="card" type="button" data-p="' + id + '">' +
+    var fl = why(id) || (seen(id) ? 'Đã đi' : '');
+    return '<li' + (why(id) ? ' class="shut"' : seen(id) ? ' class="seen"' : '') + '><button class="card" type="button" data-p="' + id + '">' +
       (k ? '<span class="mosaic n' + k + '">' + ims.slice(0, k).map(function (x, i) {
         return '<span data-idx="' + i + '"><img src="../img/' + x.f + '" alt="" width="' + (i ? 110 : 330) + '" height="' + (i ? 110 : 200) + '" loading="lazy">' + (i === 3 && ims.length > 4 ? '<span class="more">+' + (ims.length - 4) + '</span>' : '') + '</span>';
       }).join('') + '</span>' : '<span class="mosaic n0" lang="zh-Hant" translate="no">' + (p.zh || p.n) + '</span>') +
       '<b>' + p.n + '</b><span class="zh" lang="zh-Hant" translate="no">' + p.zh + '</span>' +
-      '<span class="meta">' + (INFO[id] && (INFO[id].st === 'closed' || INFO[id].st === 'notfound') ? '<span class="shut">Có thể đã đóng</span> · ' : '') + (seen(id) ? 'Đã đi · ' : '') + (p.k ? '<span class="kid">Cho bé</span> · ' : '') + catOf(p) + (p.far ? ' · <span class="far">Ngoài Cao Hùng</span>' : '') + '</span></button>' +
+      '<span class="meta">' + (p.k ? '<span class="kid">Cho bé</span> · ' : '') + catOf(p) + (p.far ? ' · <span class="far">Ngoài Cao Hùng</span>' : '') + '</span></button>' + (fl ? '<span class="flag' + (why(id) ? ' hot' : '') + '">' + fl + '</span>' : '') +
       '<button class="heart" type="button" data-fav="' + id + '" aria-pressed="' + !!S.fav[id] + '" aria-label="' + (S.fav[id] ? 'Bỏ yêu thích ' : 'Thêm vào yêu thích ') + esc(p.n) + '">' + HEART + '</button></li>';
   }).join('');
   $('count').textContent = n ? n + ' địa điểm' : cat === 'Yêu thích' && !q ? 'Chưa có địa điểm yêu thích. Chạm hình trái tim trên ảnh để thêm.' : 'Không có địa điểm nào khớp. Thử từ khác hoặc chọn "Tất cả".';
