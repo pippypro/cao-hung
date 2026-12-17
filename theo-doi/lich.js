@@ -73,7 +73,8 @@
 
   /* 23/12: thêm Lãnh sự quán Anh cũ vào buổi sáng */
   D[4].t = 'Trường anh chị, Lãnh sự quán Anh cũ, bãi biển, FOCUS 13';
-  D[4].s.splice(1, 0, ['', P('consulate') + ', đi bộ vài phút từ trường.']);
+  D[4].s.splice(1, 0, ['', P('consulate') + ': chỉ ngắm và chụp ảnh bên ngoài, đi bộ vài phút từ trường.']);
+  D[4].quiet = ['consulate']; /* chỉ xem bên ngoài nên không cần báo ngày nghỉ */
 
   /* 24/12 */
   set(5, {
@@ -84,8 +85,7 @@
       ['08:00', 'Đi bộ đi ăn sáng' + TBD + ', Sushi uống sữa.'],
       ['09:00', P('kw2') + ': chơi vòng quay ngựa gỗ, dạo quanh.'],
       ['10:30', P('harborbagel') + ': ăn trưa và cà phê.'],
-      ['11:30', 'Đi ' + P('dreammall') + ', ăn trưa' + TBD + '.'],
-      ['13:00', 'Dream Mall: ' + P('second-dream', '2nd STREET') + ' ở tầng 1 (mở 11:00), dạo trong trung tâm thương mại cho Sushi ngủ, dậy uống sữa và ăn bánh ăn dặm. Sau đó lên vòng đu quay trên nóc.', 1],
+      ['12:00', 'Đi ' + P('dreammall') + ': ' + P('second-dream', '2nd STREET') + ' ở tầng 1 (mở 11:00), dạo trong trung tâm thương mại cho Sushi ngủ, dậy uống sữa và ăn bánh ăn dặm. Sau đó lên vòng đu quay trên nóc.', 1],
       ['15:30', 'MRT 凱旋 (R6) → 草衙 (R4A), 2 ga, đến ' + P('skm', 'SKM Park') + ': ' + P('second-skm', '2nd STREET') + ' ở tầng 1.'],
       ['16:00', 'Lịch chị Hằng: Sushi chơi Suzuka (khu 2–5 tuổi), tối ngắm tuyết nhân tạo.']
     ],

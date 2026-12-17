@@ -637,7 +637,7 @@ function dayMemo(di) {
   (DAYNOTE[di] || []).forEach(function (t) { rows.push([t.replace(/^!/, ''), t.charAt(0) === '!']); });
   var seen = {};
   d.g.concat(d.s.reduce(function (a, it) { return a.concat(pids(it[1])); }, [])).forEach(function (id) {
-    if (seen[id] || !PL[id]) return; seen[id] = 1;
+    if (seen[id] || !PL[id] || (d.quiet || []).indexOf(id) > -1) return; seen[id] = 1;
     placeNotes(id, di).forEach(function (n) { rows.push(['<b>' + PL[id].n + ':</b> ' + n[0], n[1]]); });
   });
   rows.sort(function (a, b) { return (b[1] ? 1 : 0) - (a[1] ? 1 : 0); });
