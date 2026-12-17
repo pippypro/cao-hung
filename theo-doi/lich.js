@@ -30,12 +30,12 @@
     free: null, ev: ['Mundo Pixar'],
     s: [
       ['06:30', 'Ở nhà: vệ sinh cá nhân, lấy sẵn nước để Sushi dậy sau còn dùng.'],
-      ['08:00', 'Sushi uống sữa, thay quần áo, đi ăn sáng' + TBD + '.'],
+      ['08:00', 'Sushi uống sữa, thay quần áo, đi ăn sáng ở ' + M('大ㄎㄡ胖碳烤三明治 鹽埕 高雄', '大ㄎㄡ胖碳烤三明治') + ' (bánh mì nướng than, 7:00–10:50).'],
       ['09:30', 'LRT đến ' + P('hamasen') + ': đi tàu mini, chơi ở bãi cỏ, tham quan.'],
       ['11:30', 'Ăn trưa ở ' + P('xinbin', 'Xinbin Town Ocean (Bếp Hải Dương Tân Tân Đinh)') + '.'],
       ['12:30', 'LRT đến ' + P('fe21') + ': ' + P('second-fe21', '2nd STREET') + ' ở tầng 3 (mở 11:00), dạo trong trung tâm thương mại cho Sushi ngủ.', 1],
       ['15:00', 'Sang ' + P('kec') + ' ở Kaohsiung Exhibition Center: Sushi uống sữa, ăn bánh ăn dặm rồi vào tham quan.'],
-      ['17:30', 'Đi ăn tối' + TBD + '.'],
+      ['17:30', 'Về khu gần nhà ăn tối' + TBD + '.'],
       ['19:30', 'Về nhà. Mua nước khoáng ở cửa hàng tiện lợi, Sushi uống sữa.']
     ],
     near: [
@@ -54,7 +54,7 @@
     g: ['kmfa', 'kakoko', 'rizz', 'yuzhu'],
     free: null,
     s: [
-      ['08:00', 'Ăn sáng' + TBD + ', Sushi uống sữa.'],
+      ['08:00', 'Ăn sáng ở ' + M('田記豆漿 新樂街75之3號 鹽埕 高雄', '田記豆漿') + ' (sữa đậu nành, bánh trứng; 新樂街75之3號, 5:00–11:00), Sushi uống sữa.'],
       ['09:00', 'LRT từ 駁二大義 đến 美術館 (khoảng 9 ga): ' + P('kmfa', 'Bảo tàng Mỹ thuật Thiếu nhi') + ' trong công viên Bảo tàng Mỹ thuật.'],
       ['11:00', 'LRT về, xuống đi bộ tới quán: ăn trưa ' + M('港園牛肉麵 高雄 鹽埕', 'Mỳ bò Cảng Viên (港園牛肉麵)') + ', ngay gần nhà.'],
       ['12:30', 'Cà phê ' + P('kakoko', 'Kakoko') + ' (số 37 đường Yuzhu 2, quận Xinxing): Sushi uống sữa, ăn bánh ăn dặm.'],
@@ -82,7 +82,7 @@
     g: ['kw2', 'harborbagel', 'dreammall', 'second-dream', 'skm', 'second-skm'],
     free: null,
     s: [
-      ['08:00', 'Đi bộ đi ăn sáng' + TBD + ', Sushi uống sữa.'],
+      ['08:00', 'Đi bộ đi ăn sáng ở ' + M('姊妹老五 鹽埕 高雄', '姊妹老五') + ' (burger trứng, nước ép; mở khoảng 6:00, hay xếp hàng), Sushi uống sữa.'],
       ['09:00', P('kw2') + ': chơi vòng quay ngựa gỗ, dạo quanh.'],
       ['10:30', P('harborbagel') + ': ăn trưa và cà phê.'],
       ['12:00', 'Đi ' + P('dreammall') + ': ' + P('second-dream', '2nd STREET') + ' ở tầng 1 (mở 11:00), dạo trong trung tâm thương mại cho Sushi ngủ, dậy uống sữa và ăn bánh ăn dặm. Sau đó lên vòng đu quay trên nóc.', 1],
@@ -103,7 +103,7 @@
     t: 'Dạo bên kia bến cảng, cà phê ở làng Hoàng Phố',
     g: ['bridge', 'pier2', 'todaycoffee', 'sanfeng', 'sanfengst'],
     s: [
-      ['Sáng', 'Ăn sáng rồi đi bộ sang phía bên kia bến cảng, dạo quanh. Sushi uống sữa.'],
+      ['Sáng', 'Ăn sáng ở ' + M('大ㄎㄡ胖碳烤三明治 鹽埕 高雄', '大ㄎㄡ胖碳烤三明治') + ' (7:00–10:50) rồi đi bộ sang phía bên kia bến cảng, dạo quanh. Sushi uống sữa.'],
       ['11:30', 'Ăn trưa: lịch chị Hằng.'],
       ['12:30', 'Về nhà nghỉ ngơi, ngủ trưa.', 1],
       ['14:00', 'Đi cà phê ' + P('todaycoffee', 'TO DAY COFFEE, Huangpu New Village 2nd Store') + ' (số 37, ngõ Tây 4, quận Fengshan): Sushi uống sữa, ăn bánh ăn dặm.'],
@@ -124,7 +124,7 @@
     g: ['weiwuvillage', 'weiwuying', 'dadong', 'teahz', 'ruifeng'],
     free: null,
     s: [
-      ['08:00', 'Ăn sáng' + TBD + ', Sushi uống sữa.'],
+      ['08:00', 'Ăn sáng ở ' + M('阿美漢堡 新樂街67號 鹽埕 高雄', '阿美漢堡') + ' (bánh trứng phô mai, bánh mì thịt nướng; 新樂街67號, 7:00–11:00), Sushi uống sữa.'],
       ['09:00', 'Đi ' + P('weiwuvillage', 'Làng tranh tường Vệ Vũ Doanh') + '.'],
       ['11:30', 'Đi ' + P('dadong', 'Dadong (Đại Đồng) Art Center') + ', ăn trưa ở <a href="https://maps.app.goo.gl/p5m9S4re7Dk75kC58" target="_blank" rel="noopener">nhà hàng có chỗ chơi trẻ em</a>.'],
       ['13:00', 'Uống trà ở ' + P('teahz', 'TeaHz (西三茶屋)') + ': số 69, ngõ Tây Lục, làng Hoàng Phố, khu Phượng Sơn (高雄市鳳山區西六巷69號).'],
@@ -146,12 +146,12 @@
     free: 1, ev: null,
     s: [
       ['Ngày', 'Chọn trong các điểm gần nhà: ' + P('kmc') + ', ' + P('pier2', 'Pier-2') + ', ' + P('dome', 'Dome of Light (Vòm Ánh Sáng)') + ', ' + P('loveriver', 'Love River (Sông Ái)') + '.'],
-      ['11:00', 'Ăn trưa Kura Sushi, chọn cơ sở theo thực tế.'],
+      ['11:00', 'Ăn trưa ' + M('藏壽司 高雄五福光華店', 'Kura Sushi 五福光華店') + ' (苓雅區五福一路38號, ngày thường mở 11:00).'],
       ['13:00', 'Về nhà hoặc ra quán cà phê.', 1],
       ['Chiều tối', 'Lịch chị Hằng: đi siêu thị, ăn tối tại siêu thị.']
     ],
     near: [
-      'Kura Sushi lấy số qua app, giờ trưa thường phải chờ.',
+      'Kura Sushi 五福光華店 cùng tuyến MRT cam với nhà. Lấy số qua app trước, giờ trưa thường phải chờ.',
       'Sông Ái: đường ven sông phẳng, dễ đẩy xe; thuyền gondola chạy từ khoảng 16:30.',
       'Thứ Tư ' + P('consulate') + ' và ' + P('ruifeng') + ' nghỉ.',
       'Nếu siêu thị là ' + P('costco') + ': theo kết quả rà soát thì gần ga LRT 軟體園區.'
