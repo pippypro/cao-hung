@@ -263,7 +263,32 @@ textarea::placeholder{color:var(--muted)}
 
 /* bảng chi tiết địa điểm */
 dialog.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:92dvh;border-radius:var(--r-tile) var(--r-tile) 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
-dialog.sheet::backdrop{background:rgba(0,0,0,.55)}
+dialog.sheet::backdrop{background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+dialog.sheet{box-shadow:0 0 0 1px var(--line)}
+.galw{position:relative}
+.gal img{cursor:zoom-in}
+.gnav{display:none;position:absolute;top:93px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1D1D1F;place-items:center;z-index:1}
+.gnav.prev{left:8px}.gnav.next{right:8px}
+.gnav svg,.zoom button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dragging{scroll-snap-type:none!important;cursor:grabbing!important;user-select:none}
+.dragging *{pointer-events:none}
+.days img,.strip img,.gal img{-webkit-user-drag:none;user-select:none}
+@media (hover:hover) and (pointer:fine){.gnav{display:grid}.days,.strip,.gal{cursor:grab}.gnav:hover{background:#fff}}
+dialog.zoom{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;color:#fff;overflow:hidden}
+dialog.zoom::backdrop{background:#000}
+.zstage{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:zoom-in}
+.zstage img{max-width:100%;max-height:100%;width:auto;height:auto;user-select:none;-webkit-user-drag:none;will-change:transform}
+.zbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 16px;font-size:14px;font-variant-numeric:tabular-nums;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.zbar span{margin-right:auto}
+.zoom button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+.zoom button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.znav{position:absolute;top:50%;margin-top:-22px}
+.znav.prev{left:8px}.znav.next{right:8px}
+.znav[hidden]{display:none}
+.zcap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:24px 16px calc(14px + env(safe-area-inset-bottom));font-size:14px;line-height:1.4;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none}
+.zcap:empty{display:none}
+@media (hover:none){.znav,.zbar [data-z="in"],.zbar [data-z="out"]{display:none}}
+@media (hover:hover){.zoom button:hover{background:rgba(255,255,255,.3)}}
 html:has(dialog[open]){overflow:hidden}
 .sheet-top{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:8px 8px 0;height:0}
 .close{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
@@ -500,6 +525,17 @@ label.btn{cursor:pointer}
 </div>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-name"></dialog>
+<dialog class="zoom" id="zoom" aria-label="Xem ảnh">
+  <div class="zstage" id="zstage"><img id="zimg" alt="" draggable="false"></div>
+  <div class="zbar"><span id="zcount"></span>
+    <button type="button" data-z="out" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button type="button" data-z="in" aria-label="Phóng to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button type="button" data-z="close" aria-label="Đóng ảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <button class="znav prev" type="button" data-z="prev" aria-label="Ảnh trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button class="znav next" type="button" data-z="next" aria-label="Ảnh sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <p class="zcap" id="zcap"></p>
+</dialog>
 
 <nav class="tabs" aria-label="Mục chính"><div>
   <button data-v="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Lịch trình</button>
@@ -712,9 +748,9 @@ function openPlace(id, idx) {
   var ims = IMGS[id] || [], inDays = [];
   DAYS.forEach(function (d, i) { if (d.g.indexOf(id) > -1) inDays.push(i); });
   $('sheet').innerHTML = '<div class="sheet-top"><button class="close" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
-    (ims.length ? '<div class="gal">' + ims.map(function (x) {
+    (ims.length ? '<div class="galw"><div class="gal">' + ims.map(function (x) {
       return '<figure><img src="../img/' + x.f + '" alt="' + esc(p.n) + '" width="800" height="460" loading="lazy">' + (x.page ? '<figcaption>Ảnh: <a href="' + x.page + '" target="_blank" rel="noopener">' + esc(x.lic) + '</a></figcaption>' : x.cap ? '<figcaption class="cap">' + esc(x.cap) + '</figcaption>' : '') + '</figure>';
-    }).join('') + '</div>' : '') +
+    }).join('') + '</div>' + (ims.length > 1 ? '<button class="gnav prev" type="button" data-gal="-1" aria-label="Ảnh trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="gnav next" type="button" data-gal="1" aria-label="Ảnh sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>' : '') + '</div>' : '') +
     '<div class="sheet-body"><h2 id="sheet-name">' + p.n + '</h2><div class="zh" lang="zh-Hant" translate="no">' + p.zh + '</div>' +
     '<div class="tags">' + (p.k ? '<span class="tag kid">Cho bé</span>' : '') + '<span class="tag">' + catOf(p) + '</span>' + (p.far ? '<span class="tag far">Ngoài Cao Hùng</span>' : '') + (p.car ? '<span class="tag">Nên có xe</span>' : '') + '</div>' +
     '<dl><div><dt>Cách đi, giờ mở</dt><dd>' + p.m + '</dd></div><div><dt>Có gì</dt><dd>' + p.d + '</dd></div>' +
@@ -808,7 +844,136 @@ function view() { return document.querySelector('.view.on').id.slice(2); }
 function pick(i) { sel = i; renderDays(); renderToday(); renderPlan(); head(view()); }
 $('days').addEventListener('click', function (e) { var b = e.target.closest('.day'); if (b) { pick(+b.dataset.i); show(view() === 'notes' ? 'notes' : 'today'); } });
 $('plan').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { pick(+b.dataset.i); show('today'); } });
+/* xem ảnh nguyên cỡ: chụm hai ngón, lăn chuột hoặc chạm hai lần để thu phóng; vuốt ngang để đổi ảnh */
+var Z = { list: [], i: 0, s: 1, x: 0, y: 0 }, zp = {}, zg = null, zlast = 0;
+function zc() { var r = $('zstage').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
+function zapply(anim) {
+  var im = $('zimg'), c = zc();
+  Z.s = Math.min(5, Math.max(1, Z.s));
+  var mx = Math.max(0, (im.offsetWidth * Z.s - c.w) / 2), my = Math.max(0, (im.offsetHeight * Z.s - c.h) / 2);
+  Z.x = Math.min(mx, Math.max(-mx, Z.x)); Z.y = Math.min(my, Math.max(-my, Z.y));
+  im.style.transition = anim && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'transform .2s ease' : 'none';
+  im.style.transform = 'translate(' + Z.x + 'px,' + Z.y + 'px) scale(' + Z.s + ')';
+  $('zstage').style.cursor = Z.s > 1 ? 'grab' : 'zoom-in';
+}
+function zto(s2, px, py, anim) {
+  s2 = Math.min(5, Math.max(1, s2));
+  Z.x = px - (px - Z.x) * s2 / Z.s; Z.y = py - (py - Z.y) * s2 / Z.s; Z.s = s2; zapply(anim);
+}
+function zshow(i) {
+  var n = Z.list.length; if (!n) return; Z.i = (i + n) % n;
+  var it = Z.list[Z.i], im = $('zimg');
+  im.src = it.src; im.alt = it.alt || '';
+  Z.s = 1; Z.x = 0; Z.y = 0; zapply();
+  $('zcount').textContent = n > 1 ? (Z.i + 1) + ' / ' + n : '';
+  $('zcap').textContent = it.cap || '';
+  [].forEach.call($('zoom').querySelectorAll('.znav'), function (b) { b.hidden = n < 2; });
+}
+function zopen(list, i) { Z.list = list; if (!$('zoom').open) $('zoom').showModal(); zshow(i); }
+function zstart() {
+  var ids = Object.keys(zp), c = zc(), a = zp[ids[0]], b = zp[ids[1]];
+  if (ids.length === 2) zg = { two: 1, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2 - c.x, my: (a.y + b.y) / 2 - c.y, s: Z.s, x: Z.x, y: Z.y, moved: 1 };
+  else if (ids.length === 1) zg = { sx: a.x, sy: a.y, x: Z.x, y: Z.y, moved: 0, dx: 0, dy: 0 };
+}
+$('zstage').addEventListener('pointerdown', function (e) {
+  if (e.button) return;
+  try { this.setPointerCapture(e.pointerId); } catch (x) {}
+  zp[e.pointerId] = { x: e.clientX, y: e.clientY }; zstart();
+});
+$('zstage').addEventListener('pointermove', function (e) {
+  if (!zp[e.pointerId] || !zg) return;
+  zp[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var ids = Object.keys(zp), c = zc();
+  if (zg.two && ids.length === 2) {
+    var a = zp[ids[0]], b = zp[ids[1]], s2 = Math.min(5, Math.max(1, zg.s * Math.hypot(a.x - b.x, a.y - b.y) / zg.d));
+    Z.x = (a.x + b.x) / 2 - c.x - (zg.mx - zg.x) * s2 / zg.s; Z.y = (a.y + b.y) / 2 - c.y - (zg.my - zg.y) * s2 / zg.s; Z.s = s2; zapply();
+  } else if (!zg.two) {
+    zg.dx = e.clientX - zg.sx; zg.dy = e.clientY - zg.sy;
+    if (Math.hypot(zg.dx, zg.dy) > 6) zg.moved = 1;
+    if (Z.s > 1) { Z.x = zg.x + zg.dx; Z.y = zg.y + zg.dy; zapply(); }
+    else if (zg.moved) { $('zimg').style.transition = 'none'; $('zimg').style.transform = 'translate(' + zg.dx + 'px,' + Math.max(0, zg.dy) + 'px)'; }
+  }
+});
+function zend(e) {
+  if (!zp[e.pointerId]) return;
+  delete zp[e.pointerId];
+  var g = zg, c = zc();
+  if (Object.keys(zp).length) { zstart(); zg.moved = 1; return; }
+  zg = null; if (!g) return;
+  if (g.two) { zapply(true); return; }
+  if (!g.moved) {
+    var now = Date.now();
+    if (now - zlast < 320) { zlast = 0; zto(Z.s > 1 ? 1 : 2.5, e.clientX - c.x, e.clientY - c.y, true); } else zlast = now;
+    return;
+  }
+  if (Z.s > 1) return;
+  if (Math.abs(g.dx) > 60 && Math.abs(g.dx) > Math.abs(g.dy) && Z.list.length > 1) zshow(Z.i + (g.dx < 0 ? 1 : -1));
+  else if (g.dy > 100 && g.dy > Math.abs(g.dx)) $('zoom').close();
+  else zapply(true);
+}
+$('zstage').addEventListener('pointerup', zend);
+$('zstage').addEventListener('pointercancel', zend);
+$('zstage').addEventListener('wheel', function (e) { e.preventDefault(); var c = zc(); zto(Z.s * Math.exp(-e.deltaY * 0.0015), e.clientX - c.x, e.clientY - c.y); }, { passive: false });
+$('zimg').addEventListener('load', function () { zapply(); });
+$('zoom').addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowRight' && Z.list.length > 1) zshow(Z.i + 1);
+  else if (e.key === 'ArrowLeft' && Z.list.length > 1) zshow(Z.i - 1);
+  else if (e.key === '+' || e.key === '=') zto(Z.s * 1.5, 0, 0, true);
+  else if (e.key === '-') zto(Z.s / 1.5, 0, 0, true);
+  else if (e.key === '0') zto(1, 0, 0, true);
+});
+$('zoom').addEventListener('close', function () { zp = {}; zg = null; $('zimg').removeAttribute('src'); });
+
+/* máy tính: giữ chuột kéo ngang các dải cuộn (ngày, ảnh trong ngày, ảnh trong bảng chi tiết) */
+var drag = null, dragged = false;
+document.addEventListener('pointerdown', function (e) {
+  dragged = false;
+  if (e.pointerType !== 'mouse' || e.button) return;
+  var el = e.target.closest('.days,.strip,.gal');
+  if (el) drag = { el: el, x: e.clientX, left: el.scrollLeft, on: false };
+});
+document.addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  var dx = e.clientX - drag.x;
+  if (!drag.on && Math.abs(dx) > 5) { drag.on = true; dragged = true; drag.el.classList.add('dragging'); }
+  if (drag.on) drag.el.scrollLeft = drag.left - dx;
+});
+function dragEnd() {
+  if (!drag) return;
+  var el = drag.el, moved = el.scrollLeft - drag.left;
+  el.classList.remove('dragging');
+  /* dải ảnh có điểm dừng: kéo quá 40px thì sang hẳn ảnh kế, không bật ngược lại */
+  if (drag.on && el.classList.contains('gal') && Math.abs(moved) > 40) {
+    var figs = [].slice.call(el.children), mid = drag.left + el.clientWidth / 2, cur = 0;
+    figs.forEach(function (f, i) { if (Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid) < Math.abs(figs[cur].offsetLeft + figs[cur].offsetWidth / 2 - mid)) cur = i; });
+    var t = figs[Math.max(0, Math.min(figs.length - 1, cur + (Math.round(moved / (el.clientWidth * 0.86)) || (moved > 0 ? 1 : -1))))];
+    if (t) el.scrollTo({ left: t.offsetLeft - (el.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
+  }
+  drag = null;
+}
+document.addEventListener('pointerup', dragEnd);
+document.addEventListener('pointercancel', dragEnd);
+document.addEventListener('click', function (e) { if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('.days,.strip,.gal,.zstage')) e.preventDefault(); });
+
 document.addEventListener('click', function (e) {
+  var zb = e.target.closest('[data-z]');
+  if (zb) {
+    var k = zb.dataset.z;
+    if (k === 'close') $('zoom').close(); else if (k === 'prev') zshow(Z.i - 1); else if (k === 'next') zshow(Z.i + 1);
+    else zto(k === 'in' ? Z.s * 1.6 : Z.s / 1.6, 0, 0, true);
+    return;
+  }
+  var gi = e.target.closest('.gal img');
+  if (gi) {
+    var all = [].slice.call(gi.closest('.gal').querySelectorAll('img'));
+    zopen(all.map(function (im) { var fc = im.parentNode.querySelector('figcaption'); return { src: im.src, alt: im.alt, cap: fc ? fc.textContent : '' }; }), all.indexOf(gi));
+    return;
+  }
+  var ni = e.target.closest('.notes img');
+  if (ni) { zopen([{ src: ni.src, alt: 'Ảnh ghi chú', cap: '' }], 0); return; }
+  var gn = e.target.closest('[data-gal]');
+  if (gn) { var gl = gn.parentNode.querySelector('.gal'); gl.scrollBy({ left: +gn.dataset.gal * gl.clientWidth * 0.86, behavior: 'smooth' }); return; }
   var sn = e.target.closest('[data-seen]');
   if (sn) {
     var sid = sn.dataset.seen; S.seen[sid] = !seen(sid); save();
