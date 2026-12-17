@@ -236,6 +236,9 @@ textarea::placeholder{color:var(--muted)}
 .places .zh{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .places .meta{font-size:12px;font-weight:400;color:var(--muted);display:block;margin-top:2px}
 .places .meta .kid,.places .meta .far{font-weight:400}
+.places li.seen .card{opacity:.45}
+.places li.seen .heart{opacity:.6}
+.btn.seen[aria-pressed="true"]{background:var(--harbor-soft);border-color:transparent;color:var(--ink)}
 .places.g1{grid-template-columns:1fr;gap:18px}
 .places.g1 .mosaic{aspect-ratio:4/3}
 .places.g1 b{font-size:15px}
@@ -513,8 +516,8 @@ function now() {
 }
 function clampDay(i) { return Math.max(0, Math.min(DAYS.length - 1, i)); }
 var NOW = now();
-var S = { manual: {}, nap: {}, notes: [], links: [], fav: {} };
-try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) ['manual', 'nap', 'notes', 'links', 'fav', 'grid'].forEach(function (k) { if (saved[k]) S[k] = saved[k]; }); } catch (e) {}
+var S = { manual: {}, nap: {}, notes: [], links: [], fav: {}, seen: {} };
+try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) ['manual', 'nap', 'notes', 'links', 'fav', 'grid', 'seen'].forEach(function (k) { if (saved[k]) S[k] = saved[k]; }); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
 var manual = S.manual, napState = S.nap;
 var SHORT = { 'Thứ Hai': 'T2', 'Thứ Ba': 'T3', 'Thứ Tư': 'T4', 'Thứ Năm': 'T5', 'Thứ Sáu': 'T6', 'Thứ Bảy': 'T7', 'Chủ Nhật': 'CN' };
@@ -673,21 +676,27 @@ function renderChips() {
   $('places').className = 'places g' + g;
   [].forEach.call($('sizes').children, function (b) { b.setAttribute('aria-pressed', +b.dataset.g === g); });
 }
+/* đã đi: tự đánh dấu, hoặc mặc định theo ghi chú "đã đi rồi" của chị Hằng */
+function seen(id) { return id in S.seen ? !!S.seen[id] : /^đã đi rồi/.test(HANG[id] || ''); }
+function rank(id) { return seen(id) ? 2 : S.fav[id] ? 0 : 1; }
 function renderPlaces() {
   var fold = function (t) { return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); };
   var q = fold($('q').value.trim()), n = 0;
-  $('places').innerHTML = Object.keys(PL).map(function (id) {
+  var ids = Object.keys(PL), pos = {};
+  ids.forEach(function (id, i) { pos[id] = i; });
+  ids.sort(function (a, b) { return rank(a) - rank(b) || pos[a] - pos[b]; });
+  $('places').innerHTML = ids.map(function (id) {
     var p = PL[id];
     if (cat === 'Yêu thích' ? !S.fav[id] : cat === 'Cho bé' ? !p.k : cat !== 'Tất cả' && grpOf(p) !== cat) return '';
     if (q && fold(p.n + ' ' + p.zh).indexOf(q) < 0) return '';
     n++;
     var ims = IMGS[id] || [], k = Math.min(ims.length, 4);
-    return '<li><button class="card" type="button" data-p="' + id + '">' +
+    return '<li' + (seen(id) ? ' class="seen"' : '') + '><button class="card" type="button" data-p="' + id + '">' +
       (k ? '<span class="mosaic n' + k + '">' + ims.slice(0, k).map(function (x, i) {
         return '<span data-idx="' + i + '"><img src="../img/' + x.f + '" alt="" width="' + (i ? 110 : 330) + '" height="' + (i ? 110 : 200) + '" loading="lazy">' + (i === 3 && ims.length > 4 ? '<span class="more">+' + (ims.length - 4) + '</span>' : '') + '</span>';
       }).join('') + '</span>' : '<span class="mosaic n0" lang="zh-Hant" translate="no">' + (p.zh || p.n) + '</span>') +
       '<b>' + p.n + '</b><span class="zh" lang="zh-Hant" translate="no">' + p.zh + '</span>' +
-      '<span class="meta">' + (p.k ? '<span class="kid">Cho bé</span> · ' : '') + catOf(p) + (p.far ? ' · <span class="far">Ngoài Cao Hùng</span>' : '') + '</span></button>' +
+      '<span class="meta">' + (seen(id) ? 'Đã đi · ' : '') + (p.k ? '<span class="kid">Cho bé</span> · ' : '') + catOf(p) + (p.far ? ' · <span class="far">Ngoài Cao Hùng</span>' : '') + '</span></button>' +
       '<button class="heart" type="button" data-fav="' + id + '" aria-pressed="' + !!S.fav[id] + '" aria-label="' + (S.fav[id] ? 'Bỏ yêu thích ' : 'Thêm vào yêu thích ') + esc(p.n) + '">' + HEART + '</button></li>';
   }).join('');
   $('count').textContent = n ? n + ' địa điểm' : cat === 'Yêu thích' && !q ? 'Chưa có địa điểm yêu thích. Chạm hình trái tim trên ảnh để thêm.' : 'Không có địa điểm nào khớp. Thử từ khác hoặc chọn "Tất cả".';
@@ -707,7 +716,8 @@ function openPlace(id, idx) {
     (inDays.length ? '<div><dt>Có trong lịch</dt><dd class="inday">' + inDays.map(function (i) { return '<button type="button" data-goto="' + i + '">' + DAYS[i].w + ' ' + DAYS[i].d + '</button>'; }).join('') + '</dd></div>' : '') + '</dl>' +
     '<div class="acts' + (p.src ? ' two' : '') + '"><a class="btn primary" href="' + p.map + '" target="_blank" rel="noopener">' + PIN + 'Chỉ đường</a>' +
     (p.src ? '<a class="btn" href="' + p.src + '" target="_blank" rel="noopener">Bài tham khảo</a>' : '') + '</div>' +
-    '<button class="btn fav" type="button" data-fav="' + id + '" aria-pressed="' + !!S.fav[id] + '" style="width:100%;margin-top:8px">' + HEART + (S.fav[id] ? 'Đã yêu thích' : 'Thêm vào yêu thích') + '</button></div>';
+    '<button class="btn fav" type="button" data-fav="' + id + '" aria-pressed="' + !!S.fav[id] + '" style="width:100%;margin-top:8px">' + HEART + (S.fav[id] ? 'Đã yêu thích' : 'Thêm vào yêu thích') + '</button>' +
+    '<button class="btn seen" type="button" data-seen="' + id + '" aria-pressed="' + seen(id) + '" style="width:100%;margin-top:8px">' + (seen(id) ? 'Đã đi rồi' : 'Đánh dấu đã đi') + '</button></div>';
   $('sheet').showModal(); $('sheet').scrollTop = 0;
   var fg = idx && $('sheet').querySelectorAll('.gal figure')[idx]; if (fg) $('sheet').querySelector('.gal').scrollLeft = fg.offsetLeft;
 }
@@ -793,6 +803,13 @@ function pick(i) { sel = i; renderDays(); renderToday(); renderPlan(); head(view
 $('days').addEventListener('click', function (e) { var b = e.target.closest('.day'); if (b) { pick(+b.dataset.i); show(view() === 'notes' ? 'notes' : 'today'); } });
 $('plan').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { pick(+b.dataset.i); show('today'); } });
 document.addEventListener('click', function (e) {
+  var sn = e.target.closest('[data-seen]');
+  if (sn) {
+    var sid = sn.dataset.seen; S.seen[sid] = !seen(sid); save();
+    var sy = window.scrollY; renderPlaces(); window.scrollTo(0, sy);
+    sn.setAttribute('aria-pressed', seen(sid)); sn.textContent = seen(sid) ? 'Đã đi rồi' : 'Đánh dấu đã đi';
+    return;
+  }
   var f = e.target.closest('[data-fav]');
   if (f) {
     var id = f.dataset.fav; if (S.fav[id]) delete S.fav[id]; else S.fav[id] = 1; save();
