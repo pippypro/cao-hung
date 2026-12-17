@@ -412,6 +412,8 @@ label.btn{cursor:pointer}
       </div>
       <h3 class="grp" id="notes-h" hidden>Đã ghi</h3>
       <ul class="notes" id="notes"></ul>
+      <button class="btn" type="button" id="export" hidden style="width:100%;margin-top:12px">Xuất ghi chú ra file</button>
+      <p class="msg" id="export-msg" role="status" hidden></p>
       <p class="fine">Ghi chú chỉ nằm trong trình duyệt của máy này. Xoá dữ liệu trình duyệt là mất.</p>
     </section>
 
@@ -766,11 +768,24 @@ function openPlace(id, idx) {
 
 /* ghi chú */
 function renderNotes() {
-  $('notes-h').hidden = !S.notes.length;
+  $('notes-h').hidden = !S.notes.length; $('export').hidden = !S.notes.length;
   $('notes').innerHTML = S.notes.map(function (n) {
     return '<li><div class="n-top"><span class="d">' + esc(n.d) + '</span><button class="del" type="button" data-del-note="' + n.id + '" aria-label="Xoá ghi chú ngày ' + esc(n.d) + '">' + BIN + '</button></div>' +
       (n.t ? '<p>' + esc(n.t).replace(/\n/g, '<br>') + '</p>' : '') + (n.img ? '<img src="' + n.img + '" alt="Ảnh kèm ghi chú" loading="lazy">' : '') + '</li>';
   }).join('');
+}
+/* xuất mọi ghi chú thành một file HTML tự chứa (chữ và ảnh), mở được trên máy nào cũng được, in ra PDF được */
+function exportNotes() {
+  var rows = S.notes.slice().reverse().map(function (n) {
+    return '<article><h2>' + esc(n.d) + '</h2>' + (n.t ? '<p>' + esc(n.t).replace(/\n/g, '<br>') + '</p>' : '') + (n.img ? '<img src="' + n.img + '" alt="">' : '') + '</article>';
+  }).join('\n');
+  var doc = '<!doctype html>\n<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ghi chú chuyến Cao Hùng 19/12/2026 – 01/01/2027</title>' +
+    '<style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:680px;margin:0 auto;padding:24px 16px;line-height:1.55;color:#1d1d1f}h1{font-size:24px}h2{font-size:14px;font-weight:600;color:#6e6e73;margin:0 0 6px}article{border-top:1px solid #d2d2d7;padding:16px 0;break-inside:avoid}p{margin:0 0 10px;overflow-wrap:anywhere}img{max-width:100%;height:auto;border-radius:8px}</style></head><body>' +
+    '<h1>Ghi chú chuyến Cao Hùng</h1><p>19/12/2026 – 01/01/2027 · ' + S.notes.length + ' ghi chú</p>\n' + rows + '\n</body></html>';
+  var a = document.createElement('a'), u = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+  a.href = u; a.download = 'ghi-chu-cao-hung.html'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  msg('export-msg', 'Đã tải file ghi-chu-cao-hung.html về máy (thư mục Tải xuống).');
 }
 function msg(id, t) { $(id).textContent = t; $(id).hidden = !t; }
 function setPhoto(u) {
@@ -820,7 +835,7 @@ function renderLinks() {
 
 /* thanh trên thu nhỏ khi cuộn xuống, to lại khi về đầu trang */
 var TOP = document.querySelector('.top');
-function shrink() {
+function shrinkTop() {
   var want = window.scrollY > 48, is = TOP.classList.contains('small');
   if (want === is) return;
   if (want) {
@@ -830,7 +845,7 @@ function shrink() {
     TOP.classList.add('small'); TOP.style.marginBottom = (H - h) + 'px';
   } else { TOP.classList.remove('small'); TOP.style.marginBottom = ''; }
 }
-window.addEventListener('scroll', shrink, { passive: true });
+window.addEventListener('scroll', shrinkTop, { passive: true });
 $('title').addEventListener('click', function () { if (TOP.classList.contains('small')) window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 function show(v) {
   document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
@@ -1011,6 +1026,7 @@ $('photo').addEventListener('change', function () {
   if (!f) return;
   shrink(f, function (u) { if (u) { setPhoto(u); msg('note-msg', ''); } else msg('note-msg', 'Không đọc được ảnh này. Thử ảnh khác.'); });
 });
+$('export').addEventListener('click', exportNotes);
 $('preview').addEventListener('click', function (e) { if (e.target.closest('#unphoto')) setPhoto(''); });
 $('save').addEventListener('click', function () {
   var v = $('note').value.trim();
