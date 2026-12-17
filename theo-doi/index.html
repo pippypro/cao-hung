@@ -218,12 +218,12 @@ textarea::placeholder{color:var(--muted)}
 .sizes button{width:40px;min-height:38px;border:0;background:none;border-radius:var(--pill);display:grid;place-items:center;color:var(--muted)}
 .sizes button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
 .sizes svg{width:18px;height:18px;fill:currentColor}
-.count{font-size:14px;color:var(--muted);margin:0 2px;font-variant-numeric:tabular-nums}
-.countrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
-.regs{flex:none;display:flex;gap:4px}
-.regs button{min-height:44px;border:0;border-radius:var(--pill);padding:0 11px;font-size:13px;white-space:nowrap;background:var(--harbor-soft);color:var(--muted);transition:background-color .18s,color .18s}
-.regs button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
-.pick{font-size:14px;padding:0 34px 0 14px;background-position:right 10px center}
+.count{font-size:14px;color:var(--muted);margin:10px 2px 8px;font-variant-numeric:tabular-nums}
+.bar{gap:6px}
+.reg{flex:none;width:112px;min-height:44px;border:0;border-radius:var(--pill);padding:0 6px;font-size:13px;white-space:nowrap;background:var(--harbor-soft);color:var(--ink);transition:background-color .18s,color .18s}
+.reg.on{background:var(--sel);color:var(--on-sel)}
+.bar .sizes button{width:32px}
+.pick{font-size:13px;padding:0 26px 0 12px;background-position:right 8px center;background-size:16px;text-overflow:ellipsis}
 .sheet-body dd.addr{font-size:15px}
 .sheet-body dd.chk{font-size:15px;color:var(--hot)}
 .clips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -401,19 +401,14 @@ label.btn{cursor:pointer}
       <input class="search" id="q" type="search" name="q" autocomplete="off" aria-label="Tìm địa điểm" placeholder="Tìm theo tên, ví dụ: sở thú, cà phê, 夜市…">
       <div class="bar">
         <select class="pick" id="cat" name="cat" aria-label="Lọc theo loại"></select>
-        <div class="regs" id="regs" role="group" aria-label="Lọc theo khu vực">
-          <button type="button" data-r="kh" aria-pressed="true">Cao Hùng</button>
-          <button type="button" data-r="far" aria-pressed="true">Ngoài Cao Hùng</button>
-        </div>
-      </div>
-      <div class="countrow">
-        <p class="count" id="count" aria-live="polite"></p>
+        <button class="reg" type="button" id="reg" aria-label="Lọc theo khu vực"></button>
         <div class="sizes" id="sizes" role="group" aria-label="Cỡ lưới ảnh">
           <button type="button" data-g="1" aria-label="Lưới to, 1 cột"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" rx="2.5"/></svg></button>
           <button type="button" data-g="2" aria-label="Lưới vừa, 2 cột"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="6.25" height="14" rx="1.5"/><rect x="9.75" y="2" width="6.25" height="14" rx="1.5"/></svg></button>
           <button type="button" data-g="3" aria-label="Lưới nhỏ, 3 cột"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="3.7" height="6.25" rx="1"/><rect x="7.15" y="2" width="3.7" height="6.25" rx="1"/><rect x="12.3" y="2" width="3.7" height="6.25" rx="1"/><rect x="2" y="9.75" width="3.7" height="6.25" rx="1"/><rect x="7.15" y="9.75" width="3.7" height="6.25" rx="1"/><rect x="12.3" y="9.75" width="3.7" height="6.25" rx="1"/></svg></button>
         </div>
       </div>
+      <p class="count" id="count" aria-live="polite"></p>
       <ul class="places" id="places"></ul>
     </section>
 
@@ -587,7 +582,7 @@ try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) ['
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
 var manual = S.manual, napState = S.nap;
 var SHORT = { 'Thứ Hai': 'T2', 'Thứ Ba': 'T3', 'Thứ Tư': 'T4', 'Thứ Năm': 'T5', 'Thứ Sáu': 'T6', 'Thứ Bảy': 'T7', 'Chủ Nhật': 'CN' };
-var sel = clampDay(NOW.day), cat = 'Tất cả', photo = '', reg = { kh: true, far: true }, INFO = window.TRIP_INFO || {};
+var sel = clampDay(NOW.day), cat = 'Tất cả', photo = '', reg = 0, INFO = window.TRIP_INFO || {};
 var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 var MOON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
@@ -743,7 +738,7 @@ function renderChips() {
   var g = S.grid || 2;
   $('places').className = 'places g' + g;
   [].forEach.call($('sizes').children, function (b) { b.setAttribute('aria-pressed', +b.dataset.g === g); });
-  [].forEach.call($('regs').children, function (b) { b.setAttribute('aria-pressed', !!reg[b.dataset.r]); });
+  $('reg').textContent = ['Mọi khu vực', 'Cao Hùng', 'Ngoài Cao Hùng'][reg]; $('reg').classList.toggle('on', reg > 0);
 }
 /* đã đi: tự đánh dấu, hoặc mặc định theo ghi chú "đã đi rồi" của chị Hằng */
 function seen(id) { return id in S.seen ? !!S.seen[id] : /^đã đi rồi/.test(HANG[id] || ''); }
@@ -757,7 +752,7 @@ function renderPlaces() {
   $('places').innerHTML = ids.map(function (id) {
     var p = PL[id];
     if (cat === 'Yêu thích' ? !S.fav[id] : cat === 'Cho bé' ? !p.k : cat !== 'Tất cả' && grpOf(p) !== cat) return '';
-    if (p.far ? !reg.far : !reg.kh) return '';
+    if (reg && (reg === 2) !== !!p.far) return '';
     if (q && fold(p.n + ' ' + p.zh).indexOf(q) < 0) return '';
     n++;
     var ims = IMGS[id] || [], k = Math.min(ims.length, 4);
@@ -1056,12 +1051,8 @@ $('v-today').addEventListener('click', function (e) {
   if (e.target.closest('#back')) pick(clampDay(NOW.day));
 });
 $('cat').addEventListener('change', function () { cat = this.value; renderPlaces(); });
-$('regs').addEventListener('click', function (e) {
-  var b = e.target.closest('button'); if (!b) return;
-  var k = b.dataset.r, o = k === 'kh' ? 'far' : 'kh';
-  reg[k] = !reg[k]; if (!reg[k] && !reg[o]) reg[o] = true; /* không để tắt cả hai */
-  renderChips(); renderPlaces();
-});
+/* một nút, bấm để đổi vòng: mọi khu vực, chỉ Cao Hùng, chỉ ngoài Cao Hùng */
+$('reg').addEventListener('click', function () { reg = (reg + 1) % 3; renderChips(); renderPlaces(); });
 $('sizes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.grid = +b.dataset.g; save(); renderChips(); } });
 $('q').addEventListener('input', renderPlaces);
 document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.v); });
