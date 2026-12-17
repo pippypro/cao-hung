@@ -663,8 +663,8 @@ function renderPlan() {
 }
 
 /* địa điểm */
-var CATS = ['Tất cả', 'Yêu thích', 'Cho bé', 'Tham quan', 'Ăn uống', 'Chợ đêm', 'Mua sắm'];
-var GROUP = { 'Check-in': 'Tham quan', 'Ăn': 'Ăn uống', 'Cà phê, bánh': 'Ăn uống', 'Bar': 'Ăn uống' };
+var CATS = ['Tất cả', 'Yêu thích', 'Cho bé', 'Tham quan', 'Ăn uống', 'Mua sắm'];
+var GROUP = { 'Check-in': 'Tham quan', 'Ăn': 'Ăn uống', 'Cà phê, bánh': 'Ăn uống', 'Bar': 'Ăn uống', 'Chợ đêm': 'Ăn uống' };
 function grpOf(p) { var c = catOf(p); return GROUP[c] || c; }
 function catOf(p) { return p.c || 'Tham quan'; }
 function renderChips() {
