@@ -218,7 +218,21 @@ textarea::placeholder{color:var(--muted)}
 .sizes button{width:40px;min-height:38px;border:0;background:none;border-radius:var(--pill);display:grid;place-items:center;color:var(--muted)}
 .sizes button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
 .sizes svg{width:18px;height:18px;fill:currentColor}
-.count{font-size:14px;color:var(--muted);margin:10px 2px 8px;font-variant-numeric:tabular-nums}
+.count{font-size:14px;color:var(--muted);margin:0 2px;font-variant-numeric:tabular-nums}
+.countrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.regs{flex:none;display:flex;gap:4px}
+.regs button{min-height:44px;border:0;border-radius:var(--pill);padding:0 11px;font-size:13px;white-space:nowrap;background:var(--harbor-soft);color:var(--muted);transition:background-color .18s,color .18s}
+.regs button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
+.pick{font-size:14px;padding:0 34px 0 14px;background-position:right 10px center}
+.sheet-body dd.addr{font-size:15px}
+.sheet-body dd.chk{font-size:15px;color:var(--hot)}
+.clips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.clip{position:relative;flex:1 1 100%;aspect-ratio:16/9;border:0;padding:0;border-radius:12px;overflow:hidden;background:#000}
+.clip.short{flex:0 0 46%;aspect-ratio:9/16}
+.clip img,.clip iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.clip::after{content:"";position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(0,0,0,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/26px no-repeat}
+.clip.on::after{display:none}
+.morelink{display:inline-block;margin-top:8px;font-size:14px}
 .places{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 8px}
 .places li{min-width:0;position:relative;content-visibility:auto;contain-intrinsic-size:auto 230px}
 .places .card{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
@@ -386,13 +400,19 @@ label.btn{cursor:pointer}
       <input class="search" id="q" type="search" name="q" autocomplete="off" aria-label="Tìm địa điểm" placeholder="Tìm theo tên, ví dụ: sở thú, cà phê, 夜市…">
       <div class="bar">
         <select class="pick" id="cat" name="cat" aria-label="Lọc theo loại"></select>
+        <div class="regs" id="regs" role="group" aria-label="Lọc theo khu vực">
+          <button type="button" data-r="kh" aria-pressed="true">Cao Hùng</button>
+          <button type="button" data-r="far" aria-pressed="true">Ngoài Cao Hùng</button>
+        </div>
+      </div>
+      <div class="countrow">
+        <p class="count" id="count" aria-live="polite"></p>
         <div class="sizes" id="sizes" role="group" aria-label="Cỡ lưới ảnh">
           <button type="button" data-g="1" aria-label="Lưới to, 1 cột"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" rx="2.5"/></svg></button>
           <button type="button" data-g="2" aria-label="Lưới vừa, 2 cột"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="6.25" height="14" rx="1.5"/><rect x="9.75" y="2" width="6.25" height="14" rx="1.5"/></svg></button>
           <button type="button" data-g="3" aria-label="Lưới nhỏ, 3 cột"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="3.7" height="6.25" rx="1"/><rect x="7.15" y="2" width="3.7" height="6.25" rx="1"/><rect x="12.3" y="2" width="3.7" height="6.25" rx="1"/><rect x="2" y="9.75" width="3.7" height="6.25" rx="1"/><rect x="7.15" y="9.75" width="3.7" height="6.25" rx="1"/><rect x="12.3" y="9.75" width="3.7" height="6.25" rx="1"/></svg></button>
         </div>
       </div>
-      <p class="count" id="count" aria-live="polite"></p>
       <ul class="places" id="places"></ul>
     </section>
 
@@ -548,6 +568,7 @@ label.btn{cursor:pointer}
 
 <script src="data.js"></script>
 <script src="media.js"></script>
+<script src="info.js"></script>
 <script>
 /* Dữ liệu (địa điểm, ảnh, lịch từng ngày, gợi ý gần đó) nằm trong data.js, sinh từ trang lịch trình Cao Hùng.
    Ghi chú, dấu tích và liên kết riêng chỉ lưu trong trình duyệt của máy này (localStorage). */
@@ -565,7 +586,7 @@ try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) ['
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
 var manual = S.manual, napState = S.nap;
 var SHORT = { 'Thứ Hai': 'T2', 'Thứ Ba': 'T3', 'Thứ Tư': 'T4', 'Thứ Năm': 'T5', 'Thứ Sáu': 'T6', 'Thứ Bảy': 'T7', 'Chủ Nhật': 'CN' };
-var sel = clampDay(NOW.day), cat = 'Tất cả', photo = '';
+var sel = clampDay(NOW.day), cat = 'Tất cả', photo = '', reg = { kh: true, far: true }, INFO = window.TRIP_INFO || {};
 var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 var MOON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
@@ -719,6 +740,7 @@ function renderChips() {
   var g = S.grid || 2;
   $('places').className = 'places g' + g;
   [].forEach.call($('sizes').children, function (b) { b.setAttribute('aria-pressed', +b.dataset.g === g); });
+  [].forEach.call($('regs').children, function (b) { b.setAttribute('aria-pressed', !!reg[b.dataset.r]); });
 }
 /* đã đi: tự đánh dấu, hoặc mặc định theo ghi chú "đã đi rồi" của chị Hằng */
 function seen(id) { return id in S.seen ? !!S.seen[id] : /^đã đi rồi/.test(HANG[id] || ''); }
@@ -732,6 +754,7 @@ function renderPlaces() {
   $('places').innerHTML = ids.map(function (id) {
     var p = PL[id];
     if (cat === 'Yêu thích' ? !S.fav[id] : cat === 'Cho bé' ? !p.k : cat !== 'Tất cả' && grpOf(p) !== cat) return '';
+    if (p.far ? !reg.far : !reg.kh) return '';
     if (q && fold(p.n + ' ' + p.zh).indexOf(q) < 0) return '';
     n++;
     var ims = IMGS[id] || [], k = Math.min(ims.length, 4);
@@ -747,7 +770,7 @@ function renderPlaces() {
 }
 function openPlace(id, idx) {
   var p = PL[id]; if (!p) return;
-  var ims = IMGS[id] || [], inDays = [];
+  var ims = IMGS[id] || [], inDays = [], nf = INFO[id] || {};
   DAYS.forEach(function (d, i) { if (d.g.indexOf(id) > -1) inDays.push(i); });
   $('sheet').innerHTML = '<div class="sheet-top"><button class="close" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     (ims.length ? '<div class="galw"><div class="gal">' + ims.map(function (x) {
@@ -755,7 +778,14 @@ function openPlace(id, idx) {
     }).join('') + '</div>' + (ims.length > 1 ? '<button class="gnav prev" type="button" data-gal="-1" aria-label="Ảnh trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="gnav next" type="button" data-gal="1" aria-label="Ảnh sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>' : '') + '</div>' : '') +
     '<div class="sheet-body"><h2 id="sheet-name">' + p.n + '</h2><div class="zh" lang="zh-Hant" translate="no">' + p.zh + '</div>' +
     '<div class="tags">' + (p.k ? '<span class="tag kid">Cho bé</span>' : '') + '<span class="tag">' + catOf(p) + '</span>' + (p.far ? '<span class="tag far">Ngoài Cao Hùng</span>' : '') + (p.car ? '<span class="tag">Nên có xe</span>' : '') + '</div>' +
-    '<dl><div><dt>Cách đi, giờ mở</dt><dd>' + p.m + '</dd></div><div><dt>Có gì</dt><dd>' + p.d + '</dd></div>' +
+    '<dl><div><dt>Cách đi, giờ mở</dt><dd>' + p.m + '</dd></div>' +
+    (nf.addr ? '<div><dt>Địa chỉ</dt><dd class="addr" lang="zh-Hant" translate="no">' + esc(nf.addr) + '</dd></div>' : '') +
+    (nf.hours ? '<div><dt>Giờ mở cửa (rà soát 17/12)</dt><dd class="addr">' + esc(nf.hours) + '</dd></div>' : '') +
+    (nf.note ? '<div><dt>Cần lưu ý</dt><dd class="chk">' + esc(nf.note) + '</dd></div>' : '') +
+    '<div><dt>Có gì</dt><dd>' + p.d + '</dd></div>' +
+    '<div><dt>Clip tham khảo</dt><dd>' + (nf.yt && nf.yt.length ? '<div class="clips">' + nf.yt.map(function (v) {
+      return '<button class="clip' + (v.s ? ' short' : '') + '" type="button" data-yt="' + v.id + '" aria-label="Phát clip về ' + esc(p.n) + '"><img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy"></button>';
+    }).join('') + '</div>' : '') + '<a class="morelink" href="https://www.youtube.com/results?search_query=' + encodeURIComponent((p.zh || p.n) + (p.far ? '' : ' 高雄')) + '" target="_blank" rel="noopener">Tìm ' + (nf.yt && nf.yt.length ? 'thêm ' : '') + 'clip trên YouTube</a></dd></div>' +
     (HANG[id] ? '<div><dt>Lịch chị Hằng</dt><dd>' + HANG[id] + '</dd></div>' : '') + (p.trip ? '<div><dt>Thuộc chuyến</dt><dd>Chuyến ' + p.trip + '</dd></div>' : '') +
     (inDays.length ? '<div><dt>Có trong lịch</dt><dd class="inday">' + inDays.map(function (i) { return '<button type="button" data-goto="' + i + '">' + DAYS[i].w + ' ' + DAYS[i].d + '</button>'; }).join('') + '</dd></div>' : '') + '</dl>' +
     '<div class="row3"><a class="btn primary" href="' + p.map + '" target="_blank" rel="noopener">' + PIN + 'Chỉ đường</a>' +
@@ -987,6 +1017,12 @@ document.addEventListener('click', function (e) {
   }
   var ni = e.target.closest('.notes img');
   if (ni) { zopen([{ src: ni.src, alt: 'Ảnh ghi chú', cap: '' }], 0); return; }
+  var yt = e.target.closest('[data-yt]');
+  if (yt && !yt.classList.contains('on')) {
+    yt.classList.add('on');
+    yt.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt.dataset.yt + '?autoplay=1&playsinline=1&rel=0" title="Clip YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    return;
+  }
   var gn = e.target.closest('[data-gal]');
   if (gn) { var gl = gn.parentNode.querySelector('.gal'); gl.scrollBy({ left: +gn.dataset.gal * gl.clientWidth * 0.86, behavior: 'smooth' }); return; }
   var sn = e.target.closest('[data-seen]');
@@ -1017,6 +1053,12 @@ $('v-today').addEventListener('click', function (e) {
   if (e.target.closest('#back')) pick(clampDay(NOW.day));
 });
 $('cat').addEventListener('change', function () { cat = this.value; renderPlaces(); });
+$('regs').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var k = b.dataset.r, o = k === 'kh' ? 'far' : 'kh';
+  reg[k] = !reg[k]; if (!reg[k] && !reg[o]) reg[o] = true; /* không để tắt cả hai */
+  renderChips(); renderPlaces();
+});
 $('sizes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.grid = +b.dataset.g; save(); renderChips(); } });
 $('q').addEventListener('input', renderPlaces);
 document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.v); });
